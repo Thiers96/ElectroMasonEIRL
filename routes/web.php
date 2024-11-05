@@ -2,24 +2,29 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ConsultaController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+//login
 Route::get('/login', function () {
     return view('login');
 })->name('login');
 
+//registro
 Route::get('/register', function () {
     return view('register');
 })->name('register');
 
-Route::get('/consultas', function () {
-    return view('pruebas_funcionales.consultas');
-});
+//consultas
+Route::get('/consultas', [ConsultaController::class, 'index']);
+Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->name('consultas.eliminar');
+
+
 
 //agregado por laravel
-
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
