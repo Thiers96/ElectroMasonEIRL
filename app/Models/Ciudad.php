@@ -10,4 +10,5 @@ class Ciudad extends Model
     use HasFactory;
 
     protected $table = 'ciudad';
+    protected $fillable = ['nombre'];
 }

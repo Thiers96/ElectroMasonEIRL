@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'rol_id',
+        'ciudad_id',
     ];
 
     /**
@@ -44,5 +46,17 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Relación con el modelo Rol
+    public function rol()
+    {
+        return $this->belongsTo(Rol::class);
+    }
+
+    // Relación con el modelo Ciudad
+    public function ciudad()
+    {
+        return $this->belongsTo(Ciudad::class);
     }
 }
