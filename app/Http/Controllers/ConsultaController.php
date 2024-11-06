@@ -13,7 +13,7 @@ class ConsultaController extends Controller
         $consultas = Consulta::all();
 
         // Pasar los datos a la vista
-        return view('pruebas_funcionales.consultas', compact('consultas'));
+        return view('gestion_consultas_a', compact('consultas'));
     }
 
     public function create() {}

@@ -14,12 +14,13 @@ Route::get('/register', function () {
     return view('register');
 })->name('register');
 
+//menu
 Route::get('home' ,function (){
     return view('home');
 })->middleware(['auth', 'verified'])->name('home');
 
 //consultas
-Route::get('/consultas', [ConsultaController::class, 'index']);
+Route::get('/consultas', [ConsultaController::class, 'index'])->name('consultas');
 Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->name('consultas.eliminar');
 
 
