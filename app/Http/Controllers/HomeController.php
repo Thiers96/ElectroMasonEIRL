@@ -7,8 +7,8 @@ use PhpParser\Node\Stmt\Return_;
 
 class HomeController extends Controller
 {
-    public function __invoke()
-    {
-        return "Hola Mundo";
-    }
+    public function index()
+{
+    return view('home');
+}
 }

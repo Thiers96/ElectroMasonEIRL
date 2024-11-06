@@ -4,10 +4,6 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ConsultaController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
 //login
 Route::get('/login', function () {
     return view('login');
@@ -18,6 +14,10 @@ Route::get('/register', function () {
     return view('register');
 })->name('register');
 
+Route::get('home' ,function (){
+    return view('home');
+})->middleware(['auth', 'verified'])->name('home');
+
 //consultas
 Route::get('/consultas', [ConsultaController::class, 'index']);
 Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->name('consultas.eliminar');
@@ -25,10 +25,10 @@ Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->nam
 
 
 //agregado por laravel
-Route::get('/dashboard', function () {
+/*Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
+*/
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
