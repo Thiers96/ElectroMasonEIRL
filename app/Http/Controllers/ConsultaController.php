@@ -13,10 +13,17 @@ class ConsultaController extends Controller
         $consultas = Consulta::all();
 
         // Pasar los datos a la vista
-        return view('gestion_consultas_a', compact('consultas'));
+        return view('consulta.gestion_consultas_a', compact('consultas'));
     }
 
-    public function create() {}
+    public function mostrarRespuesta($id)
+    {
+        $consulta = Consulta::findOrFail($id); // Encuentra la consulta usando el ID
+
+        // Puedes pasar la consulta a la vista para mostrar los detalles si es necesario
+        return view('consulta.consulta_a', compact('consulta'));
+    }
+
 
     public function eliminar(Request $request)
     {

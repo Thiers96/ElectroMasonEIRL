@@ -13,7 +13,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'ElectromesonEIRL'),
+    'name' => 'ElectroMason EIRL',
+
 
     /*
     |--------------------------------------------------------------------------

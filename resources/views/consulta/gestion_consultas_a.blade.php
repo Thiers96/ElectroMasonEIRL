@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">Inicio</x-slot>
+    <x-slot name="title">Gestión de Consultas</x-slot>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <header class="bg-primary masthead">
         <div class="container">
@@ -41,12 +41,12 @@
                                     <input type="checkbox" class="consulta-checkbox" data-id="{{ $consulta->id }}">
                                 </td>
                                 <td>
-                                    <button
-                                        class="btn btn-primary {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}"
-                                        style="background: rgba(76,24,188,0.61);"
+                                    <a href="{{ route('consulta.responder', $consulta->id) }}" 
+                                        class="btn btn-primary {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}" 
+                                        style="background: rgba(76,24,188,0.61);" 
                                         {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}>
                                         {{ $consulta->estado == 'respondida' ? 'Respondida' : 'Responder' }}
-                                    </button>
+                                     </a>
                                 </td>
                             </tr>
                         @endforeach

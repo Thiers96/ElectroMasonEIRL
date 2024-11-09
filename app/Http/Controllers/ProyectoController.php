@@ -6,18 +6,21 @@ use Illuminate\Http\Request;
 
 class ProyectoController extends Controller
 {
-    public function index(){
-        //Pagina principal
-        return 'index';
+    public function index()
+    {
+        // Página principal para la gestión de proyectos
+        return view('proyecto.gestion_proyectos_a.index'); 
     }
 
-    public function create(){
-        //Encargado de la creacion de datos
-        return 'create';
+    public function create()
+    {
+        // Página para crear un nuevo proyecto
+        return view('gestion_proyectos_a.create'); 
     }
 
-    public function show(){
-        //Encargado de mostrar los datos
-        return 'show';
+    public function show($id)
+    {
+        // Página para mostrar detalles de un proyecto específico
+        return view('gestion_proyectos_a.show', compact('id')); 
     }
 }
