@@ -21,7 +21,7 @@ Route::get('/register', function () {
 })->name('register');
 
 //menu
-Route::get('home' ,function (){
+Route::get('home', function () {
     return view('home');
 })->middleware(['auth', 'verified'])->name('home');
 
@@ -39,7 +39,7 @@ Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('c
 Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');
 Route::get('/proyectos/create', [ProyectoController::class, 'create'])->name('proyectos.create');
 Route::get('/proyectos/{id}', [ProyectoController::class, 'show'])->name('proyectos.show');
-
+Route::post('/proyectos/eliminar', [ProyectoController::class, 'eliminar'])->name('proyectos.eliminar');
 
 //agregado por laravel
 Route::middleware('auth')->group(function () {
@@ -48,4 +48,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

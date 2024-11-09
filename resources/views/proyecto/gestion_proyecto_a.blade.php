@@ -1,59 +1,23 @@
 <x-app-layout>
-    <x-slot name="title">Gestión de Cotizaciones</x-slot>
+    <x-slot name="title">Gestión de Proyectos</x-slot>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <header class="bg-primary masthead">
-        <div class="modal fade" role="dialog" tabindex="-1" id="modal-1">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title">Atención</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body d-lg-flex justify-content-lg-center">
-                        <p>¿Desea eliminar los Proyectos seleccionados?</p>
-                    </div>
-                    <div class="modal-footer">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col d-lg-flex justify-content-lg-center align-items-lg-center">
-                                    <button class="btn btn-info" type="button"
-                                        data-bs-dismiss="modal">Cancelar</button>
-                                </div>
-                                <div class="col d-lg-flex justify-content-lg-center align-items-lg-center">
-                                    <button class="btn btn-danger" type="button">Eliminar</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div class="container">
             <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Proyectos</h1>
-        </div>
-
-        <div class="container">
-            <div class="row" style="background: rgba(255,255,255,0.46);border-radius: 12px;">
+            
+            <div class="row mt-3" style="background: rgba(255,255,255,0.46); border-radius: 5px;">
                 <div class="col">
-                    <input class="border rounded" type="search" placeholder="Nombre del Proyecto"
-                        style="width: 200px;">
-                    <button class="btn btn-primary" type="button"
-                        style="margin-left: 8px;background: #3e8ce4;">Buscar</button>
+                    <input class="border rounded" type="search" placeholder="Nombre del Proyecto" style="margin-left: 16px;">
+                    <button class="btn btn-primary" type="button" style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
                 </div>
                 <div class="col text-end">
-                    <a class="btn btn-primary" role="button" style="background: rgb(62,140,228);margin-right: 15px;"
-                        href="{{ route('crear_proyectos') }}">Crear</a>
-                    <button class="btn btn-primary" type="button"
-                        style="background: rgb(62,140,228);margin-right: 19px;">Editar</button>
-                    <button class="btn btn-danger" type="button" data-bs-target="#modal-1"
-                        data-bs-toggle="modal">Eliminar</button>
+                    <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 15px;" href="{{ route('proyectos.create') }}">Crear</a>
+                    <button class="btn btn-primary" type="button" style="background: rgb(62,140,228); margin-right: 19px;">Editar</button>
+                    <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal">Eliminar</button>
                 </div>
             </div>
-        </div>
 
-        <div class="container" style="margin-top: 12px;">
-            <div class="table-responsive text-center border rounded border-4 border-dark"
-                style="background: #ffffff;border-radius: 5px;">
+            <div class="table-responsive text-center border rounded border-4 border-dark mt-3" style="background: #ffffff;">
                 <table class="table table-striped-columns table-bordered">
                     <thead class="border rounded border-2 border-dark">
                         <tr>
@@ -65,27 +29,86 @@
                             <th>Selecciona</th>
                         </tr>
                     </thead>
-                    <tbody class="border rounded border-2 border-dark">
-                        <tr>
-                            <td>Proyecto 01</td>
-                            <td>[Detalle del Proyecto]</td>
-                            <td>[Nombre][Apellido]</td>
-                            <td>[dd/mm/aaaa]</td>
-                            <td><a class="btn btn-primary" role="button">Finalizado</a></td>
-                            <td class="d-flex justify-content-center" style="padding-top: 16px;"><input type="checkbox">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Proyecto 02</td>
-                            <td>[Detalle del Proyecto]</td>
-                            <td>[Nombre][Apellido]</td>
-                            <td>[dd/mm/aaaa]</td>
-                            <td><a class="btn btn-secondary" role="button">En proceso</a></td>
-                            <td class="d-flex justify-content-center"><input type="checkbox"></td>
-                        </tr>
+                    <tbody>
+                        @foreach ($proyectos as $proyecto)
+                            <tr>
+                                <td>{{ $proyecto->nombre_proyecto }}</td>
+                                <td>{{ $proyecto->detalle }}</td>
+                                <td>{{ $proyecto->cliente->nombre }} {{ $proyecto->cliente->apellido }}</td>
+                                <td>{{ \Carbon\Carbon::parse($proyecto->fecha_ini)->format('d/m/Y') }}</td>
+                                <td>
+                                    <a href="{{ route('proyecto.estado', $proyecto->id) }}" 
+                                        class="btn btn-primary {{ $proyecto->estado == 'finalizado' ? 'disabled' : '' }}" 
+                                        style="background: {{ $proyecto->estado == 'finalizado' ? '#6c757d' : '#007bff' }};">
+                                        {{ $proyecto->estado == 'finalizado' ? 'Finalizado' : 'En proceso' }}
+                                    </a>
+                                </td>
+                                <td class="d-flex justify-content-center" style="padding-top: 16px;">
+                                    <input type="checkbox" class="proyecto-checkbox" data-id="{{ $proyecto->id }}">
+                                </td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>
         </div>
+
+        {{-- Modal de confirmación --}}
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content text-white bg-dark">
+                    <div class="modal-body text-center">
+                        <p>¿Desea eliminar los proyectos seleccionados?</p>
+                        <button type="button" id="confirmDelete" class="btn btn-primary text-white">Aceptar</button>
+                        <button type="button" class="btn btn-secondary text-white" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Script para mostrar el modal y procesar la eliminación -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Mostrar el modal al hacer clic en el botón "Eliminar"
+                document.querySelector('#btnEliminar').addEventListener('click', function() {
+                    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+                    deleteModal.show();
+                });
+
+                // Procesar la eliminación al hacer clic en "Aceptar" en el modal
+                document.querySelector('#confirmDelete').addEventListener('click', function() {
+                    // Recoger los IDs de los proyectos seleccionados
+                    let selectedIds = [];
+                    document.querySelectorAll('.proyecto-checkbox:checked').forEach(function(checkbox) {
+                        selectedIds.push(checkbox.getAttribute('data-id'));
+                    });
+
+                    if (selectedIds.length > 0) {
+                        // Enviar la solicitud de eliminación al backend usando AJAX
+                        fetch('/proyectos/eliminar', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                },
+                                body: JSON.stringify({
+                                    ids: selectedIds
+                                })
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    location.reload(); // Recargar la página para actualizar la lista
+                                } else {
+                                    alert("Ocurrió un error al eliminar los proyectos.");
+                                }
+                            })
+                            .catch(error => console.error('Error:', error));
+                    } else {
+                        alert("No ha seleccionado ningún proyecto para eliminar.");
+                    }
+                });
+            });
+        </script>
     </header>
 </x-app-layout>

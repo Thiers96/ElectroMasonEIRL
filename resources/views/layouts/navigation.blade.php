@@ -11,7 +11,7 @@
                         <div class="dropdown-menu dropdown-menu-end">
                             <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="#">Gestionar Cuenta</a>
                             <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('home') }}">Menu Principal</a>
-                            <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="#">Gestion de Proyectos</a>
+                            <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_proyectos')}}">Gestion de Proyectos</a>
                             <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_cotizaciones')}}">Gestion de Cotizaciones</a>
                             <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_consultas_a') }}">Gestion de Consultas</a>
                             <form method="POST" action="{{ route('logout') }}" style="display: inline;">
