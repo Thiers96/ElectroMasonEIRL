@@ -3,7 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cotizacion;
+use App\Models\Materiales;
+use App\Models\Mano_Obra;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
 
 class CotizacionController extends Controller
 {
@@ -12,22 +17,98 @@ class CotizacionController extends Controller
         // Filtrar cotizaciones por nombre si se proporciona un término de búsqueda
         $search = $request->input('search');
         $cotizaciones = Cotizacion::with('user') // Cargar relación con usuario
-                        ->when($search, function($query, $search) {
-                            return $query->where('nombre_cotizacion', 'like', "%{$search}%");
-                        })
-                        ->get();
+            ->when($search, function ($query, $search) {
+                return $query->where('nombre_cotizacion', 'like', "%{$search}%");
+            })
+            ->get();
 
         return view('cotizacion.gestion_cotizacion_a', compact('cotizaciones'));
     }
 
     public function create()
     {
-        return view('cotizacion.crear_cotizacion');
+        $materiales = Materiales::all();
+        $manoObras = Mano_Obra::all();
+        return view('cotizacion.crear_cotizacion', compact('materiales', 'manoObras'));
     }
 
     public function show($id)
     {
         $cotizacion = Cotizacion::with('user')->findOrFail($id);
         return view('cotizacion.show', compact('cotizacion'));
+    }
+
+    // Método para agregar materiales
+    public function agregarMaterial(Request $request)
+    {
+        $material = Materiales::create([
+            'nombre' => $request->nombre,
+            'detalle' => $request->detalle,
+            'unidad_medida' => $request->unidad_medida,
+            'valor' => $request->valor,
+            'cantidad' => $request->cantidad,
+        ]);
+
+        return response()->json($material);
+    }
+
+    // Método para agregar mano de obra
+    public function agregarManoObra(Request $request)
+    {
+        $manoObra = Mano_Obra::create([
+            'nombre' => $request->nombre,
+            'detalle' => $request->detalle,
+            'valor' => $request->valor,
+            'cantidad' => $request->cantidad,
+        ]);
+
+        return response()->json($manoObra);
+    }
+
+    // Generar PDF basado en la cotización actual
+    public function generarPDF(Request $request)
+    {
+        // Como los datos ya están siendo enviados como array, no necesitas usar json_decode aquí.
+        $materiales = $request->input('materiales');
+        $manoObra = $request->input('mano_obra');
+        $nombreCotizacion = $request->input('nombre_cotizacion');
+        $detalleCotizacion = $request->input('detalle');
+        $cliente = $request->input('cliente');
+        $fecha = $request->input('fecha');
+
+        // Asegúrate de que $materiales y $manoObra sean siempre arrays
+        if (!is_array($materiales)) {
+            $materiales = [];
+        }
+        if (!is_array($manoObra)) {
+            $manoObra = [];
+        }
+
+        // Calcula los subtotales
+        $subtotalMateriales = array_sum(array_column($materiales, 'subtotal'));
+        $subtotalManoObra = array_sum(array_column($manoObra, 'subtotal'));
+        $subtotal = $subtotalMateriales + $subtotalManoObra;
+        $iva = $subtotal * 0.19;
+        $total = $subtotal + $iva;
+
+        // Datos a pasar a la vista
+        $data = [
+            'materiales' => $materiales,
+            'mano_obra' => $manoObra,
+            'nombre_cotizacion' => $nombreCotizacion,
+            'detalle' => $detalleCotizacion,
+            'cliente' => $cliente,
+            'fecha' => $fecha,
+            'subtotal' => $subtotal,
+            'iva' => $iva,
+            'total' => $total
+        ];
+
+        try {
+            $pdf = Pdf::loadView('cotizacion.cotizacion', $data);
+            return $pdf->download('cotizacion.pdf');
+        } catch (\Exception $e) {\Illuminate\Support\Facades\Log::error('Error al generar el PDF: ' . $e->getMessage());
+            return response()->json(['message' => 'Error al generar el PDF.'], 500);
+        }
     }
 }

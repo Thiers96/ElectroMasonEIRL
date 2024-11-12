@@ -1,85 +1,121 @@
 <x-app-layout>
     <x-slot name="title">cotizaciones</x-slot>
+    <!-- Comienza el encabezado -->
     <header class="bg-primary masthead">
+
+        <!-- Modal para la selección de materiales y mano de obra -->
         <div class="modal fade" role="dialog" tabindex="-1" id="modal-1">
-            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-lg-down" role="document">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-lg-down"
+                role="document">
                 <div class="modal-content">
+                    <!-- Encabezado del modal -->
                     <div class="modal-header">
-                        <h3 class="modal-title text-uppercase text-center">Seleccione materiales/mano de obra para su cotización</h3>
+                        <h3 class="modal-title text-uppercase text-center">Seleccione materiales/mano de obra para su
+                            cotización</h3>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body" style="height: 365px;">
+
+                    <!-- Cuerpo del modal -->
+                    <div class="modal-body">
+                        <!-- Tabla de selección de Materiales -->
                         <h4>Materiales</h4>
-                        <div class="table-responsive text-center bg-primary border rounded border-5">
-                            <table class="table table-striped-columns table-bordered">
+                        <div class="table-responsive text-center bg-primary border rounded border-5 mb-4">
+                            <table class="table table-striped-columns table-bordered" id="materiales-table">
                                 <thead>
                                     <tr>
                                         <th>Nombre material</th>
                                         <th>Cantidad</th>
+                                        <th>Unidad de Medida</th>
                                         <th>Valor</th>
-                                        <th><button class="btn btn-danger" type="button">Eliminar Seleccionados</button></th>
-                                        <th><button class="btn btn-primary" type="button" style="background: rgb(62,140,245);">Añadir Fila</button></th>
+                                        <th>Subtotal</th>
+                                        <th><button class="btn btn-danger"
+                                                onclick="eliminarFilasSeleccionadas('materiales-body')">Eliminar
+                                                Seleccionados</button></th>
+                                        <th><button class="btn btn-primary"
+                                                onclick="agregarFila('materiales-body')">Añadir Fila</button></th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="materiales-body">
                                     <tr>
                                         <td>
-                                            <select required>
-                                                <optgroup label="Seleccione Material">
-                                                    <option value="12" selected>Cemento</option>
-                                                    <option value="13">Tornillos</option>
-                                                    <option value="14">Clavos</option>
-                                                </optgroup>
+                                            <select class="form-select material-select"
+                                                onchange="cargarDatosMaterial(this)">
+                                                <option value="" selected>Seleccione Material</option>
+                                                @foreach ($materiales as $material)
+                                                    <option value="{{ $material->id }}"
+                                                        data-detalle="{{ $material->detalle }}"
+                                                        data-unidad="{{ $material->unidad_medida }}"
+                                                        data-valor="{{ $material->valor }}">
+                                                        {{ $material->nombre }}
+                                                    </option>
+                                                @endforeach
                                             </select>
                                         </td>
-                                        <td><input class="form-control-sm" type="number" min="1" max="999" required></td>
-                                        <td>[Valor Unidad]</td>
-                                        <td class="text-center"><input type="checkbox"></td>
+                                        <td><input class="form-control cantidad" type="number" min="1"
+                                                onchange="calcularSubtotal(this)" required></td>
+                                        <td><input class="form-control unidad-medida" type="text" readonly></td>
+                                        <td><input class="form-control valor-unitario" type="number" readonly></td>
+                                        <td><input class="form-control subtotal" type="number" readonly></td>
+                                        <td class="text-center"><input type="checkbox" class="eliminar-checkbox"></td>
                                     </tr>
-                                    <tr></tr>
                                 </tbody>
                             </table>
                         </div>
-                        <h4 style="margin-top: 12px;">Mano de Obra</h4>
+
+                        <!-- Tabla de selección de Mano de Obra -->
+                        <h4>Mano de Obra</h4>
                         <div class="table-responsive text-center bg-primary border rounded border-5">
-                            <table class="table table-striped-columns table-bordered">
+                            <table class="table table-striped-columns table-bordered" id="mano-obra-table">
                                 <thead>
                                     <tr>
                                         <th>Nombre Oficio</th>
                                         <th>Cantidad</th>
                                         <th>Valor</th>
-                                        <th><button class="btn btn-danger" type="button">Eliminar Seleccionados</button></th>
-                                        <th><button class="btn btn-primary" type="button" style="background: rgb(62,140,245);">Añadir Fila</button></th>
+                                        <th>Subtotal</th>
+                                        <th><button class="btn btn-danger"
+                                                onclick="eliminarFilasSeleccionadas('mano-obra-body')">Eliminar
+                                                Seleccionados</button></th>
+                                        <th><button class="btn btn-primary"
+                                                onclick="agregarFila('mano-obra-body')">Añadir Fila</button></th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="mano-obra-body">
                                     <tr>
                                         <td>
-                                            <select required>
-                                                <optgroup label="Seleccione Oficio">
-                                                    <option value="12" selected>Ayudante Electrico</option>
-                                                    <option value="13">Gasfiter</option>
-                                                    <option value="14">Carpintero</option>
-                                                </optgroup>
+                                            <select class="form-select oficio-select"
+                                                onchange="cargarDatosOficio(this)">
+                                                <option value="" selected>Seleccione Oficio</option>
+                                                @foreach ($manoObras as $manoObra)
+                                                    <option value="{{ $manoObra->id }}"
+                                                        data-valor="{{ $manoObra->valor }}">
+                                                        {{ $manoObra->nombre }}
+                                                    </option>
+                                                @endforeach
                                             </select>
                                         </td>
-                                        <td><input class="form-control-sm" type="number" min="1" max="999" required></td>
-                                        <td>[Valor]</td>
-                                        <td class="text-center"><input type="checkbox"></td>
+                                        <td><input class="form-control cantidad-oficio" type="number" min="1"
+                                                onchange="calcularSubtotalOficio(this)" required></td>
+                                        <td><input class="form-control valor-oficio" type="number" readonly></td>
+                                        <td><input class="form-control subtotal-oficio" type="number" readonly></td>
+                                        <td class="text-center"><input type="checkbox" class="eliminar-checkbox"></td>
                                     </tr>
-                                    <tr></tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
+
+                    <!-- Pie del modal con botones de acción -->
+                    <!-- Pie del modal con botones de acción -->
                     <div class="modal-footer">
                         <div class="container">
                             <div class="row">
                                 <div class="col text-center">
-                                    <button class="btn btn-primary" type="button" data-bs-dismiss="modal" style="background: rgb(62,140,228);">Volver</button>
+                                    <button class="btn btn-primary" type="button"
+                                        data-bs-dismiss="modal">Volver</button>
                                 </div>
                                 <div class="col text-center">
-                                    <button class="btn btn-primary" type="button">Aceptar</button>
+                                    <button class="btn btn-primary" type="button"
+                                        onclick="generarPDF()">Aceptar</button>
                                 </div>
                             </div>
                         </div>
@@ -88,116 +124,231 @@
             </div>
         </div>
 
+
+        <!-- Formulario para crear cotización -->
         <div class="container">
             <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Crear Cotización</h1>
         </div>
         <div class="container" style="margin-top: 12px;">
-            <div class="table-responsive border rounded border-4 border-dark" style="background: #ffffff;">
+            <!-- Ajuste para el fondo blanco -->
+            <div class="table-responsive border rounded border-4 border-dark bg-white p-4">
                 <table class="table table-striped-columns table-bordered">
-                    <thead class="border rounded border-2 border-dark">
+                    <thead>
                         <tr>
                             <th>Nombre Cotización</th>
                             <th>Detalle</th>
                             <th>Nombre Cliente</th>
                             <th>Fecha</th>
-                            <th>Archivos</th>
-                            <th>Selecciona Materiales</th>
+                            <th>Seleccionar Materiales</th>
                         </tr>
                     </thead>
-                    <tbody class="border rounded border-2 border-dark">
+                    <tbody>
+                        <!-- Fila de ingreso de datos para cotización -->
                         <tr>
-                            <td><input type="text" placeholder="Ingrese nombre" required></td>
-                            <td><textarea placeholder="Ingrese los detalles" style="width: 250px;" required></textarea></td>
-                            <td><input type="text" placeholder="Nombre y apellido cliente" style="width: 189px;" required></td>
-                            <td><input type="date" required></td>
-                            <td><input type="file"></td>
-                            <td><button class="btn btn-primary" type="button" style="background: rgb(62,140,228);" data-bs-target="#modal-1" data-bs-toggle="modal">Materiales</button></td>
+                            <td><input type="text" class="form-control" placeholder="Ingrese nombre" required></td>
+                            <td>
+                                <textarea class="form-control" placeholder="Ingrese los detalles" style="width: 250px;" required></textarea>
+                            </td>
+                            <td><input type="text" class="form-control" placeholder="Nombre y apellido cliente"
+                                    required></td>
+                            <td><input type="date" class="form-control" required></td>
+                            <!-- Botón para abrir el modal de selección de materiales -->
+                            <td>
+                                <button class="btn btn-primary" type="button" style="background: rgb(62,140,228);"
+                                    data-bs-target="#modal-1" data-bs-toggle="modal">Materiales</button>
+                            </td>
                         </tr>
-                        <tr></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <div class="container" style="margin-top: 16px;width: 360px;">
-            <h3 class="text-center border rounded border-5 border-dark shadow-lg" style="background: #ffffff;">Vista previa Cotizacion</h3>
-        </div>
-        
-        <!-- Table for Cotizacion Preview -->
-        <div class="container text-center border rounded border-2 border-white" style="margin-top: 20px;">
-            <div class="row">
-                <div class="col">
-                    <div class="table-responsive border rounded border-4 border-dark" style="background: #ffffff;">
-                        <table class="table table-striped-columns table-bordered">
-                            <thead>
-                                <tr>
-                                    <th>Material/Mano de Obra</th>
-                                    <th>Detalle</th>
-                                    <th>Cantidad</th>
-                                    <th>Unidad de Medida</th>
-                                    <th>Valor Unitario</th>
-                                    <th>Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>[material]</td>
-                                    <td>[Detalle del material]</td>
-                                    <td>[cantidad]</td>
-                                    <td>[Unidad de medida]</td>
-                                    <td>[Valor unitario]</td>
-                                    <td>[Subtotal]</td>
-                                </tr>
-                                <tr>
-                                    <td>[Mano de Obra]</td>
-                                    <td>[Detalle de mano de obra]</td>
-                                    <td>[cantidad]</td>
-                                    <td>[Unidad de medida]</td>
-                                    <td>[Valor unitario]</td>
-                                    <td>[Subtotal]</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            <!-- Resumen de Costos -->
-            <div class="row">
-                <div class="col" style="margin-top: 15px;">
-                    <div class="table-responsive border rounded border-4 border-dark" style="background: #ffffff;">
-                        <table class="table table-striped-columns table-bordered">
-                            <thead>
-                                <tr>
-                                    <th>Resumen de costos</th>
-                                    <th>Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Subtotal</td>
-                                    <td>[Subtotal]</td>
-                                </tr>
-                                <tr>
-                                    <td>IVA (19%)</td>
-                                    <td>[IVA]</td>
-                                </tr>
-                                <tr>
-                                    <td>Total a pagar</td>
-                                    <td>[Subtotal + IVA]</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="col text-start" style="margin-top: 15px;">
-                    <p class="border rounded border-5 border-dark shadow-lg" style="background: #ffffff;">Detalles adicionales:<br>- detalles detalles detalles detalles.<br>- detalles detalles detalles detalles.<br>- detalles detalles detalles detalles.</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-lg-center align-items-lg-center" style="margin-top: 16px;background: rgba(255,255,255,0.46);">
-            <button class="btn btn-primary" type="button" style="background: rgb(62,140,228);margin-right: 32px;">Volver</button>
-            <button class="btn btn-primary" type="submit" style="background: rgb(62,140,228);margin-right: 27px;">Generar</button>
-        </div>
+        <!-- Script para manejar el envío y actualización de datos -->
+        <script>
+            // Tablas Modal y Envío de datos a servidor
+
+            function cargarDatosMaterial(selectElement) {
+                const selectedOption = selectElement.options[selectElement.selectedIndex];
+                const row = selectElement.closest('tr');
+                const unidadInput = row.querySelector('.unidad-medida');
+                const valorInput = row.querySelector('.valor-unitario');
+                unidadInput.value = selectedOption.getAttribute('data-unidad');
+                valorInput.value = selectedOption.getAttribute('data-valor');
+                calcularSubtotal(row.querySelector('.cantidad'));
+            }
+
+            function cargarDatosOficio(selectElement) {
+                const selectedOption = selectElement.options[selectElement.selectedIndex];
+                const row = selectElement.closest('tr');
+                const valorInput = row.querySelector('.valor-oficio');
+                valorInput.value = selectedOption.getAttribute('data-valor');
+                calcularSubtotalOficio(row.querySelector('.cantidad-oficio'));
+            }
+
+            function calcularSubtotal(cantidadInput) {
+                const row = cantidadInput.closest('tr');
+                const cantidad = cantidadInput.value;
+                const valor = row.querySelector('.valor-unitario').value;
+                const subtotalInput = row.querySelector('.subtotal');
+                subtotalInput.value = cantidad && valor ? cantidad * valor : '';
+            }
+
+            function calcularSubtotalOficio(cantidadInput) {
+                const row = cantidadInput.closest('tr');
+                const cantidad = cantidadInput.value;
+                const valor = row.querySelector('.valor-oficio').value;
+                const subtotalInput = row.querySelector('.subtotal-oficio');
+                subtotalInput.value = cantidad && valor ? cantidad * valor : '';
+            }
+
+            function agregarFila(tableId) {
+                const tableBody = document.getElementById(tableId);
+                const newRow = tableBody.rows[0].cloneNode(true);
+                newRow.querySelectorAll('input').forEach(input => input.value = '');
+                tableBody.appendChild(newRow);
+            }
+
+            function eliminarFilasSeleccionadas(tableId) {
+                const checkboxes = document.querySelectorAll(`#${tableId} .eliminar-checkbox:checked`);
+                checkboxes.forEach(checkbox => checkbox.closest('tr').remove());
+            }
+
+            // Enviar datos del material al servidor
+            function agregarMaterial() {
+                const nombre = document.getElementById('nombreMaterial').value;
+                const detalle = document.getElementById('detalleMaterial').value;
+                const cantidad = document.getElementById('cantidadMaterial').value;
+                const unidad_medida = document.getElementById('unidadMedidaMaterial').value;
+                const valor = document.getElementById('valorMaterial').value;
+
+                fetch('/agregar-material', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({
+                            nombre,
+                            detalle,
+                            cantidad,
+                            unidad_medida,
+                            valor
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert('Material agregado');
+                        actualizarPDF();
+                    });
+            }
+
+            // Enviar datos de mano de obra al servidor
+            function agregarManoObra() {
+                const nombre = document.getElementById('nombreOficio').value;
+                const detalle = document.getElementById('detalleOficio').value;
+                const cantidad = document.getElementById('cantidadOficio').value;
+                const valor = document.getElementById('valorOficio').value;
+
+                fetch('/agregar-mano-obra', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({
+                            nombre,
+                            detalle,
+                            cantidad,
+                            valor
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert('Mano de obra agregada');
+                        actualizarPDF();
+                    });
+            }
+
+            // Actualizar el PDF después de agregar datos
+            function actualizarPDF() {
+                fetch('/generar-pdf')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('pdfFrame').src = '/cotizacion.pdf';
+                        }
+                    });
+            }
+
+            // Generar PDF basado en los datos del modal
+            function generarPDF() {
+    const materiales = [];
+    const manoObra = [];
+
+    document.querySelectorAll('#materiales-body tr').forEach(row => {
+        const nombre = row.querySelector('.material-select option:checked').textContent;
+        const cantidad = row.querySelector('.cantidad').value;
+        const unidad = row.querySelector('.unidad-medida').value;
+        const valor = row.querySelector('.valor-unitario').value;
+        const subtotal = row.querySelector('.subtotal').value;
+        materiales.push({
+            nombre,
+            cantidad,
+            unidad,
+            valor,
+            subtotal
+        });
+    });
+
+    document.querySelectorAll('#mano-obra-body tr').forEach(row => {
+        const nombre = row.querySelector('.oficio-select option:checked').textContent;
+        const cantidad = row.querySelector('.cantidad-oficio').value;
+        const valor = row.querySelector('.valor-oficio').value;
+        const subtotal = row.querySelector('.subtotal-oficio').value;
+        manoObra.push({
+            nombre,
+            cantidad,
+            valor,
+            subtotal
+        });
+    });
+
+    const data = {
+        nombre_cotizacion: document.querySelector('input[placeholder="Ingrese nombre"]').value,
+        detalle: document.querySelector('textarea[placeholder="Ingrese los detalles"]').value,
+        cliente: document.querySelector('input[placeholder="Nombre y apellido cliente"]').value,
+        fecha: document.querySelector('input[type="date"]').value,
+        materiales: materiales,
+        mano_obra: manoObra
+    };
+
+    fetch('/generar-pdf', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.text().then(text => {
+                console.error('Error del servidor:', text);
+                throw new Error('Error en la respuesta del servidor.');
+            });
+        }
+        return response.blob();
+    })
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url);
+    })
+    .catch(error => {
+        console.error('Error al generar el PDF:', error);
+        alert('Hubo un error al generar el PDF. Intente nuevamente.');
+    });
+}
+
+        </script>
     </header>
 </x-app-layout>

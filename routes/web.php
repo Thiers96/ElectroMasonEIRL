@@ -38,6 +38,10 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::get('/gestion_cotizaciones', [CotizacionController::class, 'index'])->name('gestion_cotizaciones');
     Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
     Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
+    Route::post('/agregar-material', [CotizacionController::class, 'agregarMaterial']);
+    Route::post('/agregar-mano-obra', [CotizacionController::class, 'agregarManoObra']);
+    Route::get('/obtener-valor-material/{id}', [CotizacionController::class, 'obtenerValorMaterial']);
+    Route::post('/generar-pdf', [CotizacionController::class, 'generarPDF'])->name('generar.pdf');
 
     // proyecto
     Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');
@@ -69,6 +73,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+use Barryvdh\DomPDF\Facade\Pdf;
+
+
+Route::get('/test-pdf', function () {
+    $pdf = Pdf::loadHTML('<h1>PDF de prueba</h1>');
+    return $pdf->stream('test.pdf');
 });
 
 require __DIR__ . '/auth.php';
