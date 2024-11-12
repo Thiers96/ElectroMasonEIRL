@@ -35,15 +35,15 @@
                             <tr>
                                 <td>{{ $consulta->nombre_consulta }}</td>
                                 <td>{{ $consulta->detalle }}</td>
-                                <td>{{ $consulta->nombre_cliente }}</td>
+                                <td>{{ $consulta->user->name }}</td>
                                 <td>{{ \Carbon\Carbon::parse($consulta->fecha)->format('d/m/Y') }}</td>
                                 <td class="d-flex justify-content-center" style="padding-top: 16px;">
                                     <input type="checkbox" class="consulta-checkbox" data-id="{{ $consulta->id }}">
                                 </td>
                                 <td>
-                                    <a href="{{ route('consulta.responder', $consulta->id) }}" 
-                                        class="btn btn-primary {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}" 
-                                        style="background: rgba(76,24,188,0.61);" 
+                                    <a href="{{ route('consulta.responder', ['id' => $consulta->id]) }}"
+                                        class="btn btn-primary {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}"
+                                        style="background: rgba(76,24,188,0.61);"
                                         {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}>
                                         {{ $consulta->estado == 'respondida' ? 'Respondida' : 'Responder' }}
                                      </a>

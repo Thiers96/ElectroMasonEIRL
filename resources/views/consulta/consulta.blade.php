@@ -8,14 +8,17 @@
         <div class="container text-center" style="margin-bottom: 16px;">
             <form action="{{ route('consultas.store') }}" method="POST" enctype="multipart/form-data" class="text-center">
                 @csrf
+                <input type="text" name="nombre_consulta"
+                    class="border rounded border-5 border-dark form-control form-control-lg m-auto mb-3"
+                    placeholder="Ingrese el nombre de la consulta" required style="width: 25%;">
                 <textarea name="detalle" class="border rounded border-5 border-dark form-control form-control-lg m-auto"
                     placeholder="Escriba detalladamente su consulta" required></textarea>
                 <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-sm-center align-items-sm-center justify-content-lg-center align-items-lg-center mt-3"
                     style="background: rgba(255,255,255,0.46);">
                     <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 32px;"
                         href="{{ route('gestion_consultas_user') }}">Volver</a>
-                    <input class="border rounded border-3 border-dark form-control-sm" type="file" name="adjunto"
-                        multiple accept="image/*">
+                    <input class="border rounded border-3 border-dark form-control-sm" type="file" name="adjuntos[]"
+                        multiple accept="image/*,application/pdf">
                     <button class="btn btn-primary" type="button"
                         style="background: rgb(62,140,228); margin-left: 32px;" data-bs-toggle="modal"
                         data-bs-target="#modal-2">Enviar</button>

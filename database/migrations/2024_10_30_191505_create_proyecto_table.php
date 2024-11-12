@@ -53,7 +53,7 @@ return new class extends Migration
             $table->string('nombre_consulta');
             $table->text('detalle');
             $table->date('fecha');
-            $table->string('adjunto')->nullable();
+            $table->json('adjunto')->nullable();
             //Llaves foraneas
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('cotizacion_id')->nullable();

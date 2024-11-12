@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Consulta;
+use App\Models\Cotizacion;
 use Illuminate\Support\Facades\Auth;
 
 class ConsultaController extends Controller
@@ -11,15 +12,15 @@ class ConsultaController extends Controller
     public function index()
     {
         $user = Auth::user();
-        
+
         // Verificar si el usuario es administrador o no
         if ($user->rol_id == '1') {
-            // Si es administrador, obtener todas las consultas
-            $consultas = Consulta::all();
+            // Si es administrador, obtener todas las consultas con la relación de usuario
+            $consultas = Consulta::with('user')->get();
             return view('consulta.gestion_consultas_a', compact('consultas'));
         } else {
             // Si es usuario normal, obtener solo sus consultas
-            $consultas = Consulta::where('user_id', $user->id)->get();
+            $consultas = Consulta::where('user_id', $user->id)->with('user')->get();
             return view('consulta.gestion_consultas', compact('consultas'));
         }
     }
@@ -35,20 +36,28 @@ class ConsultaController extends Controller
         // Validar la solicitud
         $request->validate([
             'detalle' => 'required|string',
-            'adjunto' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'nombre_consulta' => 'required|string|max:255',
+            'adjuntos.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
         ]);
 
         // Crear una nueva consulta
         $consulta = new Consulta();
-        $consulta->nombre_consulta = 'Consulta de ' . Auth::user()->name;
+        $consulta->nombre_consulta = $request->nombre_consulta;
         $consulta->detalle = $request->detalle;
         $consulta->fecha = now();
         $consulta->user_id = Auth::id();
 
-        // Verificar si hay un archivo adjunto
-        if ($request->hasFile('adjunto')) {
-            $path = $request->file('adjunto')->store('public/consultas');
-            $consulta->adjunto = $path;
+        // Guardar los archivos adjuntos
+        $adjuntos = [];
+        if ($request->hasFile('adjuntos')) {
+            foreach ($request->file('adjuntos') as $adjunto) {
+                $path = $adjunto->store('consultas', 'public');
+                $adjuntos[] = $path; // Añadir la ruta del archivo al array
+            }
+        }
+
+        if (!empty($adjuntos)) {
+            $consulta->adjunto = json_encode($adjuntos); // Almacenar las rutas en formato JSON
         }
 
         $consulta->save();
@@ -58,10 +67,12 @@ class ConsultaController extends Controller
     }
 
     public function mostrarRespuesta($id)
-    {
-        $consulta = Consulta::findOrFail($id);
-        return view('consulta.consulta_a', compact('consulta'));
-    }
+{
+    $consulta = Consulta::findOrFail($id);
+    $cotizaciones = Cotizacion::with('user')->get();
+    return view('consulta.consulta_a', compact('consulta', 'cotizaciones'));
+}
+
 
     public function eliminar(Request $request)
     {

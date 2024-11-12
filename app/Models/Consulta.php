@@ -12,4 +12,9 @@ class Consulta extends Model
 
     protected $table = 'consulta';
     protected $dates = ['fecha'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

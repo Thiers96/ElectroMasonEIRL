@@ -10,31 +10,51 @@
                 <table class="table table-striped-columns table-hover table-bordered">
                     <thead>
                         <tr class="border rounded">
-                            <th class="border rounded border-dark">Consulta 01</th>
-                            <th class="border rounded border-dark"><strong>[Nombre] [Apellido]</strong></th>
-                            <th class="border rounded border-dark"><strong>dd/mm/aaaa</strong></th>
+                            <th class="border rounded border-dark">{{ $consulta->nombre_consulta }}</th>
+                            <th class="border rounded border-dark"><strong>{{ $consulta->user->name }}</strong></th>
+                            <th class="border rounded border-dark">
+                                <strong>{{ \Carbon\Carbon::parse($consulta->fecha)->format('d/m/Y') }}</strong>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td class="text-center border rounded border-3 border-dark shadow-lg" colspan="3">
-                                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla quis urna purus...
+                                {{ $consulta->detalle }}
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Imágenes de consulta -->
-            <div class="row">
-                <div class="col-6">
-                    <img class="img-fluid border rounded border-5 border-dark"
-                        src="{{ asset('img/instalacion-electrica-domiciliaria.jpg') }}">
+            <!-- Archivos Adjuntos -->
+            @if ($consulta->adjunto)
+                <div class="container mt-4">
+                    <h5>Archivos Adjuntos:</h5>
+                    <div class="row">
+                        @foreach (json_decode($consulta->adjunto) as $adjunto)
+                            <div class="col-12 mb-2">
+                                @php
+                                    $fileExtension = pathinfo($adjunto, PATHINFO_EXTENSION);
+                                @endphp
+
+                                @if (in_array($fileExtension, ['jpg', 'jpeg', 'png']))
+                                    <img src="{{ Storage::url($adjunto) }}" class="img-fluid border rounded mb-2"
+                                        alt="Vista previa">
+                                @elseif ($fileExtension == 'pdf')
+                                    <a href="{{ Storage::url($adjunto) }}" target="_blank" class="btn btn-secondary">
+                                        Ver PDF Adjunto
+                                    </a>
+                                @else
+                                    <a href="{{ Storage::url($adjunto) }}" target="_blank" class="btn btn-secondary">
+                                        Ver Archivo Adjunto
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="col-6">
-                    <img class="img-fluid border rounded border-5 border-dark" src="{{ asset('img/Tablero.jpg') }}">
-                </div>
-            </div>
+            @endif
 
             <!-- Responder Consulta -->
             <div class="row mt-3">
@@ -44,7 +64,7 @@
                     <h3>Responder consulta</h3>
                     <textarea class="form-control-lg" placeholder="Mensaje de respuesta" style="width: 325px;" required></textarea>
                     <div class="d-flex justify-content-center mt-3">
-                        <a class="btn btn-primary mx-2" href="#">Crear Cotizacion</a>
+                        <a class="btn btn-primary mx-2" href="{{ route('cotizaciones.create') }}">Crear Cotizacion</a>
                         <button class="btn btn-primary mx-2" data-bs-toggle="modal" data-bs-target="#modal-1">Adjuntar
                             Cotizacion</button>
                         <button class="btn btn-primary mx-2" data-bs-toggle="modal"
@@ -76,20 +96,16 @@
                                     </tr>
                                 </thead>
                                 <tbody class="border rounded border-2 border-dark">
-                                    <tr>
-                                        <td>Cotización 1</td>
-                                        <td>[Detalles de la Cotización]</td>
-                                        <td>[Nombre] [Apellido]</td>
-                                        <td>[dd/mm/aaaa]</td>
-                                        <td class="d-flex justify-content-center"><input type="checkbox"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Cotización 2</td>
-                                        <td>[Detalles de la Cotización]</td>
-                                        <td>[Nombre] [Apellido]</td>
-                                        <td>[dd/mm/aaaa]</td>
-                                        <td class="d-flex justify-content-center"><input type="checkbox"></td>
-                                    </tr>
+                                    @foreach ($cotizaciones as $cotizacion)
+                                        <tr>
+                                            <td>{{ $cotizacion->nombre_cotizacion }}</td>
+                                            <td>{{ $cotizacion->detalle }}</td>
+                                            <td>{{ $cotizacion->user->name }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($cotizacion->fecha)->format('d/m/Y') }}</td>
+                                            <td class="d-flex justify-content-center"><input type="checkbox"
+                                                    value="{{ $cotizacion->id }}"></td>
+                                        </tr>
+                                    @endforeach
                                 </tbody>
                             </table>
                         </div>
