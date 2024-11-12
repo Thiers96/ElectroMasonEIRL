@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\CotizacionController;
 use App\Http\Controllers\ProyectoController;
+// Middleware para rol de administrador
+use App\Http\Middleware\RoleMiddleware;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -20,26 +22,47 @@ Route::get('/register', function () {
     return view('register');
 })->name('register');
 
-//menu
-Route::get('home', function () {
-    return view('home');
-})->middleware(['auth', 'verified'])->name('home');
+// Agregamos un middleware que verifica si el usuario tiene el rol de administrador
+Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(function () {
+    // menu
+    Route::get('home', function () {
+        return view('home');
+    })->name('home');
 
-//consultas
-Route::get('/gestion_consultas_a', [ConsultaController::class, 'index'])->name('gestion_consultas_a');
-Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->name('consultas.eliminar');
-Route::get('/consulta/{id}/responder', [ConsultaController::class, 'mostrarRespuesta'])->name('consulta.responder');
+    // consultas
+    Route::get('/gestion_consultas_a', [ConsultaController::class, 'index'])->name('gestion_consultas_a');
+    Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->name('consultas.eliminar');
+    Route::get('/consulta/{id}/responder', [ConsultaController::class, 'mostrarRespuesta'])->name('consulta.responder');
 
-//cotizaciones
-Route::get('/gestion_cotizaciones', [CotizacionController::class, 'index'])->name('gestion_cotizaciones');
-Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
-Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
+    // cotizaciones
+    Route::get('/gestion_cotizaciones', [CotizacionController::class, 'index'])->name('gestion_cotizaciones');
+    Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
+    Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
 
-//proyecto
-Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');
-Route::get('/proyectos/create', [ProyectoController::class, 'create'])->name('proyectos.create');
-Route::get('/proyectos/{id}', [ProyectoController::class, 'show'])->name('proyectos.show');
-Route::post('/proyectos/eliminar', [ProyectoController::class, 'eliminar'])->name('proyectos.eliminar');
+    // proyecto
+    Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');
+    Route::get('/proyectos/create', [ProyectoController::class, 'create'])->name('proyectos.create');
+    Route::get('/proyectos/{id}', [ProyectoController::class, 'show'])->name('proyectos.show');
+    Route::post('/proyectos/eliminar', [ProyectoController::class, 'eliminar'])->name('proyectos.eliminar');
+});
+
+
+// Agregamos un middleware que verifica si el usuario tiene el rol de cliente
+Route::middleware(['auth', 'verified', RoleMiddleware::class . ':2'])->group(function () {
+    // menu
+    Route::get('home_c', function () {
+        return view('home_c');
+    })->name('home_c');
+
+    // consultas
+    Route::get('/gestion_consultas_user', [ConsultaController::class, 'index'])->name('gestion_consultas_user');
+    Route::get('/consulta/create', [ConsultaController::class, 'create'])->name('consultas.create');
+    Route::post('/consulta/store', [ConsultaController::class, 'store'])->name('consultas.store');
+
+    // proyectos
+    Route::get('/gestion_proyectos_user', [ProyectoController::class, 'index'])->name('gestion_proyectos_user');
+    Route::get('/proyecto/{id}', [ProyectoController::class, 'show'])->name('proyectos.show_user');
+});
 
 //agregado por laravel
 Route::middleware('auth')->group(function () {
