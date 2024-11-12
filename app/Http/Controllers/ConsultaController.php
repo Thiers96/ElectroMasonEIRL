@@ -67,11 +67,11 @@ class ConsultaController extends Controller
     }
 
     public function mostrarRespuesta($id)
-{
-    $consulta = Consulta::findOrFail($id);
-    $cotizaciones = Cotizacion::with('user')->get();
-    return view('consulta.consulta_a', compact('consulta', 'cotizaciones'));
-}
+    {
+        $consulta = Consulta::findOrFail($id);
+        $cotizaciones = Cotizacion::with('user')->get();
+        return view('consulta.consulta_a', compact('consulta', 'cotizaciones'));
+    }
 
 
     public function eliminar(Request $request)
