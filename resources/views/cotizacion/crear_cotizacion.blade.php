@@ -381,7 +381,7 @@
                     })
                     .then(data => {
                         alert('Cotización guardada exitosamente');
-                        window.location.href = '/cotizaciones';
+                        window.location.href = '/gestion_cotizaciones';
                     })
                     .catch(error => {
                         console.error('Error al guardar los datos:', error);

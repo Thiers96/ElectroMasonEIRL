@@ -38,11 +38,12 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::get('/gestion_cotizaciones', [CotizacionController::class, 'index'])->name('gestion_cotizaciones');
     Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
     Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
+    Route::post('/guardar-cotizacion', [CotizacionController::class, 'store']);
     Route::post('/agregar-material', [CotizacionController::class, 'agregarMaterial']);
     Route::post('/agregar-mano-obra', [CotizacionController::class, 'agregarManoObra']);
     Route::get('/obtener-valor-material/{id}', [CotizacionController::class, 'obtenerValorMaterial']);
     Route::post('/generar-pdf', [CotizacionController::class, 'generarPDF'])->name('generar.pdf');
-    Route::post('/guardar-cotizacion', [CotizacionController::class, 'store']);
+    
 
 
     // proyecto

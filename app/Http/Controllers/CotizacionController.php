@@ -109,38 +109,38 @@ class CotizacionController extends Controller
         try {
             $pdf = Pdf::loadView('cotizacion.cotizacion', $data);
             return $pdf->download('cotizacion.pdf');
-        } catch (\Exception $e) {\Illuminate\Support\Facades\Log::error('Error al generar el PDF: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error al generar el PDF: ' . $e->getMessage());
             return response()->json(['message' => 'Error al generar el PDF.'], 500);
         }
     }
 
     public function store(Request $request)
-{
-    $request->validate([
-        'nombre_cotizacion' => 'required|string|max:255',
-        'detalle' => 'required|string',
-        'cliente' => 'required|string|max:255',
-        'fecha' => 'required|date',
-        'archivo_pdf' => 'required|mimes:pdf|max:2048',
-    ]);
+    {
+        Log::info('Método store alcanzado con los datos:', $request->all());
+        $request->validate([
+            'nombre_cotizacion' => 'required|string|max:255',
+            'detalle' => 'required|string',
+            'cliente' => 'required|string|max:255',
+            'fecha' => 'required|date',
+            'archivo_pdf' => 'required|mimes:pdf|max:2048',
+        ]);
 
-    // Guardar el archivo PDF
-    $archivoPath = null;
-    if ($request->hasFile('archivo_pdf')) {
-        $archivoPath = $request->file('archivo_pdf')->store('cotizaciones', 'public');
+        // Guardar el archivo PDF
+        $archivoPath = null;
+        if ($request->hasFile('archivo_pdf')) {
+            $archivoPath = $request->file('archivo_pdf')->store('cotizaciones', 'public');
+        }
+
+        // Crear la cotización
+        $cotizacion = new Cotizacion();
+        $cotizacion->nombre_cotizacion = $request->nombre_cotizacion;
+        $cotizacion->detalle = $request->detalle;
+        // $cotizacion->cliente = $request->cliente;
+        $cotizacion->fecha = $request->fecha;
+        $cotizacion->adjunto = $archivoPath;
+        $cotizacion->save();
+
+        return response()->json(['message' => 'Cotización guardada exitosamente'], 200);
     }
-
-    // Crear la cotización
-    $cotizacion = new Cotizacion();
-    $cotizacion->nombre_cotizacion = $request->nombre_cotizacion;
-    $cotizacion->detalle = $request->detalle;
-    $cotizacion->cliente = $request->cliente;
-    $cotizacion->fecha = $request->fecha;
-    $cotizacion->adjunto = $archivoPath;
-    $cotizacion->user_id = Auth::id();
-    $cotizacion->save();
-
-    return response()->json(['message' => 'Cotización guardada exitosamente'], 200);
-}
-
 }

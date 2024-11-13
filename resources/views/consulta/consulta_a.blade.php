@@ -100,7 +100,7 @@
                                         <tr>
                                             <td>{{ $cotizacion->nombre_cotizacion }}</td>
                                             <td>{{ $cotizacion->detalle }}</td>
-                                            <td>{{ $cotizacion->user->name }}</td>
+                                            <td>{{ $cotizacion->user?->name ?? 'No asignado' }}</td>
                                             <td>{{ \Carbon\Carbon::parse($cotizacion->fecha)->format('d/m/Y') }}</td>
                                             <td class="d-flex justify-content-center"><input type="checkbox"
                                                     value="{{ $cotizacion->id }}"></td>

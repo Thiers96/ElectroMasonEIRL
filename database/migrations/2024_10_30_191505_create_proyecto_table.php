@@ -39,9 +39,9 @@ return new class extends Migration
             $table->string('nombre_cotizacion');
             $table->text('detalle');
             $table->date('fecha');
-            $table->string('adjunto')->nullable();
+            $table->string('adjunto');
             //Llaves foraneas
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->timestamps();
             //Referencias llaves foraneas
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');

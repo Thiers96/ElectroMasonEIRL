@@ -62,7 +62,7 @@
                         <tr>
                             <td>{{ $cotizacion->nombre_cotizacion }}</td>
                             <td>{{ $cotizacion->detalle }}</td>
-                            <td>{{ $cotizacion->user->name }}</td> <!-- Asume que hay una relación con el usuario -->
+                            <td>{{ $cotizacion->cliente->name ?? 'Sin asignar' }}</td>
                             <td>{{ $cotizacion->fecha->format('d/m/Y') }}</td>
                             <td><input type="checkbox" name="selected[]" value="{{ $cotizacion->id }}"></td>
                         </tr>
