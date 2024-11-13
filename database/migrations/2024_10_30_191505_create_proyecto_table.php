@@ -64,6 +64,24 @@ return new class extends Migration
             $table->foreign('cotizacion_id')->references('id')->on('cotizacion')->onDelete('cascade');
         });
 
+        Schema::create('respuesta', function(Blueprint $table){
+            $table->id();
+            $table->string('nombre_respuesta');
+            $table->text('detalle');
+            $table->date('fecha');
+            $table->json('adjunto')->nullable();
+            //Llaves foraneas
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('consulta_id');
+            $table->unsignedBigInteger('cotizacion_id')->nullable();
+           
+            $table->timestamps();
+            //Referencias llaves foraneas
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('cotizacion_id')->references('id')->on('cotizacion')->onDelete('cascade');
+            $table->foreign('consulta_id')->references('id')->on('consulta')->onDelete('cascade');
+        });
+
         Schema::create('proyecto', function (Blueprint $table) {
             $table->id();
             $table->string('nombre_proyecto');
