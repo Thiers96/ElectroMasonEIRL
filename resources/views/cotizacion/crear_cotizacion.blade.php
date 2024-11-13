@@ -105,7 +105,6 @@
                     </div>
 
                     <!-- Pie del modal con botones de acción -->
-                    <!-- Pie del modal con botones de acción -->
                     <div class="modal-footer">
                         <div class="container">
                             <div class="row">
@@ -124,7 +123,6 @@
             </div>
         </div>
 
-
         <!-- Formulario para crear cotización -->
         <div class="container">
             <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Crear Cotización</h1>
@@ -140,26 +138,36 @@
                             <th>Nombre Cliente</th>
                             <th>Fecha</th>
                             <th>Seleccionar Materiales</th>
+                            <th>Adjuntar PDF</th>
                         </tr>
                     </thead>
                     <tbody>
                         <!-- Fila de ingreso de datos para cotización -->
                         <tr>
-                            <td><input type="text" class="form-control" placeholder="Ingrese nombre" required></td>
+                            <td><input type="text" class="form-control" placeholder="Ingrese nombre"
+                                    id="nombreCotizacion" required></td>
                             <td>
-                                <textarea class="form-control" placeholder="Ingrese los detalles" style="width: 250px;" required></textarea>
+                                <textarea class="form-control" placeholder="Ingrese los detalles" id="detalleCotizacion" style="width: 250px;" required></textarea>
                             </td>
                             <td><input type="text" class="form-control" placeholder="Nombre y apellido cliente"
-                                    required></td>
-                            <td><input type="date" class="form-control" required></td>
+                                    id="nombreCliente" required></td>
+                            <td><input type="date" class="form-control" id="fechaCotizacion" required></td>
                             <!-- Botón para abrir el modal de selección de materiales -->
                             <td>
                                 <button class="btn btn-primary" type="button" style="background: rgb(62,140,228);"
                                     data-bs-target="#modal-1" data-bs-toggle="modal">Materiales</button>
                             </td>
+                            <td>
+                                <input type="file" class="form-control" id="archivoPdf" accept="application/pdf"
+                                    required>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
+                <div class="d-flex justify-content-between mt-3">
+                    <button class="btn btn-secondary" type="button" onclick="window.history.back();">Volver</button>
+                    <button class="btn btn-success" type="button" onclick="guardarDatos()">Guardar</button>
+                </div>
             </div>
         </div>
 
@@ -282,73 +290,104 @@
 
             // Generar PDF basado en los datos del modal
             function generarPDF() {
-    const materiales = [];
-    const manoObra = [];
+                const materiales = [];
+                const manoObra = [];
 
-    document.querySelectorAll('#materiales-body tr').forEach(row => {
-        const nombre = row.querySelector('.material-select option:checked').textContent;
-        const cantidad = row.querySelector('.cantidad').value;
-        const unidad = row.querySelector('.unidad-medida').value;
-        const valor = row.querySelector('.valor-unitario').value;
-        const subtotal = row.querySelector('.subtotal').value;
-        materiales.push({
-            nombre,
-            cantidad,
-            unidad,
-            valor,
-            subtotal
-        });
-    });
+                document.querySelectorAll('#materiales-body tr').forEach(row => {
+                    const nombre = row.querySelector('.material-select option:checked').textContent;
+                    const cantidad = row.querySelector('.cantidad').value;
+                    const unidad = row.querySelector('.unidad-medida').value;
+                    const valor = row.querySelector('.valor-unitario').value;
+                    const subtotal = row.querySelector('.subtotal').value;
+                    materiales.push({
+                        nombre,
+                        cantidad,
+                        unidad,
+                        valor,
+                        subtotal
+                    });
+                });
 
-    document.querySelectorAll('#mano-obra-body tr').forEach(row => {
-        const nombre = row.querySelector('.oficio-select option:checked').textContent;
-        const cantidad = row.querySelector('.cantidad-oficio').value;
-        const valor = row.querySelector('.valor-oficio').value;
-        const subtotal = row.querySelector('.subtotal-oficio').value;
-        manoObra.push({
-            nombre,
-            cantidad,
-            valor,
-            subtotal
-        });
-    });
+                document.querySelectorAll('#mano-obra-body tr').forEach(row => {
+                    const nombre = row.querySelector('.oficio-select option:checked').textContent;
+                    const cantidad = row.querySelector('.cantidad-oficio').value;
+                    const valor = row.querySelector('.valor-oficio').value;
+                    const subtotal = row.querySelector('.subtotal-oficio').value;
+                    manoObra.push({
+                        nombre,
+                        cantidad,
+                        valor,
+                        subtotal
+                    });
+                });
 
-    const data = {
-        nombre_cotizacion: document.querySelector('input[placeholder="Ingrese nombre"]').value,
-        detalle: document.querySelector('textarea[placeholder="Ingrese los detalles"]').value,
-        cliente: document.querySelector('input[placeholder="Nombre y apellido cliente"]').value,
-        fecha: document.querySelector('input[type="date"]').value,
-        materiales: materiales,
-        mano_obra: manoObra
-    };
+                const data = {
+                    nombre_cotizacion: document.querySelector('input[placeholder="Ingrese nombre"]').value,
+                    detalle: document.querySelector('textarea[placeholder="Ingrese los detalles"]').value,
+                    cliente: document.querySelector('input[placeholder="Nombre y apellido cliente"]').value,
+                    fecha: document.querySelector('input[type="date"]').value,
+                    materiales: materiales,
+                    mano_obra: manoObra
+                };
 
-    fetch('/generar-pdf', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify(data)
-    })
-    .then(response => {
-        if (!response.ok) {
-            return response.text().then(text => {
-                console.error('Error del servidor:', text);
-                throw new Error('Error en la respuesta del servidor.');
-            });
-        }
-        return response.blob();
-    })
-    .then(blob => {
-        const url = window.URL.createObjectURL(blob);
-        window.open(url);
-    })
-    .catch(error => {
-        console.error('Error al generar el PDF:', error);
-        alert('Hubo un error al generar el PDF. Intente nuevamente.');
-    });
-}
+                fetch('/generar-pdf', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.text().then(text => {
+                                console.error('Error del servidor:', text);
+                                throw new Error('Error en la respuesta del servidor.');
+                            });
+                        }
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        window.open(url);
+                    })
+                    .catch(error => {
+                        console.error('Error al generar el PDF:', error);
+                        alert('Hubo un error al generar el PDF. Intente nuevamente.');
+                    });
+            }
 
+            // Guardar los datos en la base de datos incluyendo el archivo PDF
+            function guardarDatos() {
+                const formData = new FormData();
+                formData.append('nombre_cotizacion', document.getElementById('nombreCotizacion').value);
+                formData.append('detalle', document.getElementById('detalleCotizacion').value);
+                formData.append('cliente', document.getElementById('nombreCliente').value);
+                formData.append('fecha', document.getElementById('fechaCotizacion').value);
+                formData.append('archivo_pdf', document.getElementById('archivoPdf').files[0]);
+
+                fetch('/guardar-cotizacion', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: formData
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Error en la respuesta del servidor.');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        alert('Cotización guardada exitosamente');
+                        window.location.href = '/cotizaciones';
+                    })
+                    .catch(error => {
+                        console.error('Error al guardar los datos:', error);
+                        alert('Hubo un error al guardar los datos. Intente nuevamente.');
+                    });
+            }
         </script>
     </header>
 </x-app-layout>

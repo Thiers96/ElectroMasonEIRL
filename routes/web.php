@@ -42,6 +42,8 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::post('/agregar-mano-obra', [CotizacionController::class, 'agregarManoObra']);
     Route::get('/obtener-valor-material/{id}', [CotizacionController::class, 'obtenerValorMaterial']);
     Route::post('/generar-pdf', [CotizacionController::class, 'generarPDF'])->name('generar.pdf');
+    Route::post('/guardar-cotizacion', [CotizacionController::class, 'store']);
+
 
     // proyecto
     Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');

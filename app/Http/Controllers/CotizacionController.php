@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Cotizacion;
 use App\Models\Materiales;
 use App\Models\Mano_Obra;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 
 class CotizacionController extends Controller
@@ -111,4 +113,34 @@ class CotizacionController extends Controller
             return response()->json(['message' => 'Error al generar el PDF.'], 500);
         }
     }
+
+    public function store(Request $request)
+{
+    $request->validate([
+        'nombre_cotizacion' => 'required|string|max:255',
+        'detalle' => 'required|string',
+        'cliente' => 'required|string|max:255',
+        'fecha' => 'required|date',
+        'archivo_pdf' => 'required|mimes:pdf|max:2048',
+    ]);
+
+    // Guardar el archivo PDF
+    $archivoPath = null;
+    if ($request->hasFile('archivo_pdf')) {
+        $archivoPath = $request->file('archivo_pdf')->store('cotizaciones', 'public');
+    }
+
+    // Crear la cotización
+    $cotizacion = new Cotizacion();
+    $cotizacion->nombre_cotizacion = $request->nombre_cotizacion;
+    $cotizacion->detalle = $request->detalle;
+    $cotizacion->cliente = $request->cliente;
+    $cotizacion->fecha = $request->fecha;
+    $cotizacion->adjunto = $archivoPath;
+    $cotizacion->user_id = Auth::id();
+    $cotizacion->save();
+
+    return response()->json(['message' => 'Cotización guardada exitosamente'], 200);
+}
+
 }
