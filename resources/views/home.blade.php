@@ -36,7 +36,7 @@
                             <h4 class="text-center card-title"><strong>Gestión de Proyectos</strong></h4>
                             <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit...</p>
                             <div class="d-flex justify-content-center">
-                                <a class="btn btn-primary" role="button" href="#">Proyectos</a>
+                                <a class="btn btn-primary" role="button" href="{{ route('gestion_proyectos')}}">Proyectos</a>
                             </div>
                         </div>
                     </div>
@@ -47,7 +47,7 @@
                             <h4 class="text-center card-title"><strong>Gestión de Cotizaciones</strong></h4>
                             <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit...</p>
                             <div class="d-flex justify-content-center">
-                                <a class="btn btn-primary" role="button" href="#">Cotizaciones</a>
+                                <a class="btn btn-primary" role="button" href="{{ route('gestion_cotizaciones')}}">Cotizaciones</a>
                             </div>
                         </div>
                     </div>
@@ -62,7 +62,7 @@
                         <div class="card-body">
                             <h4 class="text-center card-title"><strong>Gestión de Usuarios</strong><br></h4>
                             <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Donec id elit non mi porta gravida at eget metus.</p>
-                            <div class="d-flex justify-content-center"><button class="btn btn-primary" type="button">Usuarios</button></div>
+                            <div class="d-flex justify-content-center"><a class="btn btn-primary" role="button" href="{{ route('profile.edit') }}">Usuarios</a></div>
                         </div>
                     </div>
                 </div>
