@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cotizacion;
+use App\Models\Consulta;
 use App\Models\Materiales;
 use App\Models\Mano_Obra;
 use App\Models\User;
@@ -142,5 +143,29 @@ class CotizacionController extends Controller
         $cotizacion->save();
 
         return response()->json(['message' => 'Cotización guardada exitosamente'], 200);
+    }
+
+    public function asignar(Request $request)
+    {
+        // Validar los datos recibidos
+        $validatedData = $request->validate([
+            'cotizacion_id' => 'required|exists:cotizacion,id',
+            'user_id' => 'required|exists:users,id',
+            'consulta_id' => 'required|exists:consulta,id',
+        ]);
+
+        // Buscar la cotización seleccionada
+        $cotizacion = Cotizacion::find($validatedData['cotizacion_id']);
+
+        // Asignar el user_id al usuario propietario de la consulta
+        $cotizacion->user_id = $validatedData['user_id'];
+        $cotizacion->save();
+
+        // Actualizar la consulta con el cotizacion_id
+        $consulta = Consulta::find($validatedData['consulta_id']);
+        $consulta->cotizacion_id = $cotizacion->id;
+        $consulta->save();
+
+        return redirect()->back()->with('success', 'Cotización asignada correctamente y consulta actualizada.');
     }
 }

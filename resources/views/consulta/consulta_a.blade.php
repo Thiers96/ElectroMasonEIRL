@@ -42,9 +42,10 @@
                                     <img src="{{ Storage::url($adjunto) }}" class="img-fluid border rounded mb-2"
                                         alt="Vista previa">
                                 @elseif ($fileExtension == 'pdf')
-                                    <a href="{{ Storage::url($adjunto) }}" target="_blank" class="btn btn-secondary">
-                                        Ver PDF Adjunto
-                                    </a>
+                                    <iframe src="{{ Storage::url($adjunto) }}" width="100%" height="500px"
+                                        class="mb-2 border rounded"></iframe>
+                                    <a href="{{ Storage::url($adjunto) }}" target="_blank" class="btn btn-link">Abrir
+                                        PDF en otra ventana</a>
                                 @else
                                     <a href="{{ Storage::url($adjunto) }}" target="_blank" class="btn btn-secondary">
                                         Ver Archivo Adjunto
@@ -56,13 +57,30 @@
                 </div>
             @endif
 
+            <!-- Cotización Adjunta -->
+            @if ($consulta->cotizacion_id && optional($consulta->cotizacion)->adjunto)
+                <div class="container mt-4">
+                    <h5>Cotización Adjunta:</h5>
+                    @if (pathinfo($consulta->cotizacion->adjunto, PATHINFO_EXTENSION) == 'pdf')
+                        <iframe src="{{ Storage::url($consulta->cotizacion->adjunto) }}" width="100%" height="500px"
+                            class="mb-2 border rounded"></iframe>
+                        <a href="{{ Storage::url($consulta->cotizacion->adjunto) }}" target="_blank"
+                            class="btn btn-link">Abrir PDF en otra ventana</a>
+                    @else
+                        <a href="{{ Storage::url($consulta->cotizacion->adjunto) }}" target="_blank"
+                            class="btn btn-secondary">
+                            Ver Archivo Adjunto
+                        </a>
+                    @endif
+                </div>
+            @endif
+
             <!-- Responder Consulta -->
             <div class="row mt-3">
                 <div class="col-1 invisible"></div>
                 <div class="col text-center p-3"
                     style="background: #ffffff; border: solid 1px #212529; border-radius: 5px;">
                     <h3>Responder consulta</h3>
-                    <textarea class="form-control-lg" placeholder="Mensaje de respuesta" style="width: 325px;" required></textarea>
                     <div class="d-flex justify-content-center mt-3">
                         <a class="btn btn-primary mx-2" href="{{ route('cotizaciones.create') }}">Crear Cotizacion</a>
                         <button class="btn btn-primary mx-2" data-bs-toggle="modal" data-bs-target="#modal-1">Adjuntar
@@ -70,6 +88,7 @@
                         <button class="btn btn-primary mx-2" data-bs-toggle="modal"
                             data-bs-target="#modal-2">Enviar</button>
                     </div>
+                    <textarea class="form-control-lg mt-2" placeholder="Mensaje de respuesta" style="width: 90%;" required></textarea>
                 </div>
                 <div class="col-1 invisible"></div>
             </div>
@@ -79,44 +98,85 @@
         <div class="modal fade" id="modal-1" tabindex="-1" aria-labelledby="modal-1-label" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title" id="modal-1-label">Seleccione la cotización</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="table-responsive text-center border rounded border-4 border-dark">
-                            <table class="table table-striped-columns table-bordered">
-                                <thead class="border rounded border-2 border-dark">
-                                    <tr>
-                                        <th>Nombre Cotización</th>
-                                        <th>Detalle</th>
-                                        <th>Nombre Cliente</th>
-                                        <th>Fecha</th>
-                                        <th>Seleccione</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="border rounded border-2 border-dark">
-                                    @foreach ($cotizaciones as $cotizacion)
-                                        <tr>
-                                            <td>{{ $cotizacion->nombre_cotizacion }}</td>
-                                            <td>{{ $cotizacion->detalle }}</td>
-                                            <td>{{ $cotizacion->user?->name ?? 'No asignado' }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($cotizacion->fecha)->format('d/m/Y') }}</td>
-                                            <td class="d-flex justify-content-center"><input type="checkbox"
-                                                    value="{{ $cotizacion->id }}"></td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                    <!-- Formulario para asignar la cotización -->
+                    <form id="form-seleccionar-cotizacion" action="{{ route('cotizaciones.asignar') }}" method="POST">
+                        @csrf
+                        <!-- Enviar el user_id y consulta_id ocultos -->
+                        <input type="hidden" name="user_id" value="{{ $consulta->user_id }}">
+                        <input type="hidden" name="consulta_id" value="{{ $consulta->id }}">
+
+                        <div class="modal-header">
+                            <h4 class="modal-title" id="modal-1-label">Seleccione la cotización</h4>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Volver</button>
-                        <button type="button" class="btn btn-primary">Aceptar</button>
-                    </div>
+
+                        <div class="modal-body">
+                            <div class="table-responsive text-center border rounded border-4 border-dark">
+                                <table class="table table-striped-columns table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Nombre Cotización</th>
+                                            <th>Detalle</th>
+                                            <th>Nombre Cliente</th>
+                                            <th>Fecha</th>
+                                            <th>Vista Previa PDF</th>
+                                            <th>Seleccione</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($cotizaciones as $cotizacion)
+                                            <tr>
+                                                <td>{{ $cotizacion->nombre_cotizacion }}</td>
+                                                <td>{{ $cotizacion->detalle }}</td>
+                                                <td>{{ $cotizacion->user?->name ?? 'No asignado' }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($cotizacion->fecha)->format('d/m/Y') }}
+                                                </td>
+                                                <td>
+                                                    @if ($cotizacion->adjunto && pathinfo($cotizacion->adjunto, PATHINFO_EXTENSION) == 'pdf')
+                                                        <iframe src="{{ Storage::url($cotizacion->adjunto) }}"
+                                                            width="100%" height="150px"
+                                                            class="mb-1 border rounded"></iframe>
+                                                        <a href="{{ Storage::url($cotizacion->adjunto) }}"
+                                                            target="_blank" class="btn btn-link"
+                                                            style="color: rgb(0, 0, 0);">Abrir PDF</a>
+                                                    @else
+                                                        No disponible
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    <input type="radio" name="cotizacion_id"
+                                                        value="{{ $cotizacion->id }}" required>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Volver</button>
+                            <button type="submit" class="btn btn-primary">Aceptar</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
+
+        <!-- Mostrar mensaje de éxito -->
+        @if (session('success'))
+            <div class="alert alert-success text-center mt-3">{{ session('success') }}</div>
+        @endif
+
+        <!-- Mostrar mensajes de error -->
+        @if ($errors->any())
+            <div class="alert alert-danger text-center mt-3">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
 
         <!-- Modal Confirmación de Envío -->
         <div class="modal fade" id="modal-2" tabindex="-1" aria-labelledby="modal-2-label" aria-hidden="true">
@@ -124,7 +184,8 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h3 class="modal-title" id="modal-2-label">¿Estás seguro que quieres enviar la respuesta?</h3>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <p class="text-center">Asegúrate que todos los datos sean correctos antes de enviar la

@@ -18,7 +18,6 @@
                 </div>
                 <div class="col text-end">
                     <a class="btn btn-primary" href="{{ route('cotizaciones.create')}}">Crear</a>
-                    <button class="btn btn-primary" type="button">Editar</button>
                     <button class="btn btn-danger" type="button" data-bs-toggle="modal"
                         data-bs-target="#modal-1">Eliminar</button>
                 </div>

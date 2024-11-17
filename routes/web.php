@@ -35,16 +35,22 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::get('/consulta/{id}/responder', [ConsultaController::class, 'mostrarRespuesta'])->name('consulta.responder');
 
     // cotizaciones
+    // Ruta para la gestión de cotizaciones (lista principal)
     Route::get('/gestion_cotizaciones', [CotizacionController::class, 'index'])->name('gestion_cotizaciones');
+    // Ruta para la creación de una nueva cotización
     Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
+    // Ruta para mostrar una cotización específica (debe ir después de 'create')
     Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
+    // Rutas para guardar y gestionar cotizaciones
     Route::post('/guardar-cotizacion', [CotizacionController::class, 'store']);
+    Route::post('/cotizaciones/asignar', [CotizacionController::class, 'asignar'])->name('cotizaciones.asignar');
+    // Rutas para agregar materiales y mano de obra a la cotización
     Route::post('/agregar-material', [CotizacionController::class, 'agregarMaterial']);
     Route::post('/agregar-mano-obra', [CotizacionController::class, 'agregarManoObra']);
+    // Ruta para obtener el valor de un material específico (específica por id)
     Route::get('/obtener-valor-material/{id}', [CotizacionController::class, 'obtenerValorMaterial']);
+    // Ruta para generar el PDF de la cotización
     Route::post('/generar-pdf', [CotizacionController::class, 'generarPDF'])->name('generar.pdf');
-    
-
 
     // proyecto
     Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');
