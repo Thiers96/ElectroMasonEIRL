@@ -14,7 +14,7 @@
                             <div class="nav-item dropdown justify-content-lg-start align-items-lg-start">
                                 <a class="dropdown-toggle" aria-expanded="false" data-bs-toggle="dropdown" href="#" style="color: rgb(255,255,255);">Menu</a>
                                 <div class="dropdown-menu dropdown-menu-end">
-                                    <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="#">Gestionar Cuenta</a>
+                                    <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('profile.edit')}}">Gestionar Cuenta</a>
                                     <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('home') }}">Menu Principal</a>
                                     <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_proyectos')}}">Gestion de Proyectos</a>
                                     <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_cotizaciones')}}">Gestion de Cotizaciones</a>
@@ -31,7 +31,7 @@
                             <div class="nav-item dropdown justify-content-lg-start align-items-lg-start">
                                 <a class="dropdown-toggle" aria-expanded="false" data-bs-toggle="dropdown" href="#" style="color: rgb(255,255,255);">Menu</a>
                                 <div class="dropdown-menu dropdown-menu-end">
-                                    <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="#">Gestionar Cuenta</a>
+                                    <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('profile.edit')}}">Gestionar Cuenta</a>
                                     <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('home_c') }}">Menu Principal</a>
                                     <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_proyectos_user')}}">Gestion de Proyectos</a>
                                     <a class="dropdown-item border rounded-0 border-2 border-dark" data-bss-hover-animate="pulse" href="{{ route('gestion_consultas_user') }}">Gestion de Consultas</a>

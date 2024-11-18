@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\CotizacionController;
 use App\Http\Controllers\ProyectoController;
+use App\Http\Controllers\RespuestaController;
+use App\Http\Controllers\UserController;
 // Middleware para rol de administrador
 use App\Http\Middleware\RoleMiddleware;
 
@@ -29,10 +31,16 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
         return view('home');
     })->name('home');
 
+    // Usuarios
+    Route::get('/gestion_usuarios', [UserController::class, 'index'])->name('gestion_usuarios');
+    Route::post('/usuarios/eliminar', [UserController::class, 'eliminar'])->name('usuarios.eliminar');
     // consultas
     Route::get('/gestion_consultas_a', [ConsultaController::class, 'index'])->name('gestion_consultas_a');
-    Route::post('/consultas/eliminar', [ConsultaController::class, 'eliminar'])->name('consultas.eliminar');
+    Route::post('/consulta/eliminar', [ConsultaController::class, 'eliminar'])->name('consulta.eliminar');
     Route::get('/consulta/{id}/responder', [ConsultaController::class, 'mostrarRespuesta'])->name('consulta.responder');
+
+    //resouesta 
+    Route::post('/respuesta/store/{consultaId}', [RespuestaController::class, 'store'])->name('respuesta.store');
 
     // cotizaciones
     // Ruta para la gestión de cotizaciones (lista principal)
@@ -51,6 +59,8 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::get('/obtener-valor-material/{id}', [CotizacionController::class, 'obtenerValorMaterial']);
     // Ruta para generar el PDF de la cotización
     Route::post('/generar-pdf', [CotizacionController::class, 'generarPDF'])->name('generar.pdf');
+    //eliminar cotizacion
+    Route::post('/cotizacion/eliminar', [CotizacionController::class, 'eliminar'])->name('cotizacion.eliminar');
 
     // proyecto
     Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');

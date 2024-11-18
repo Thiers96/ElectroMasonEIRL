@@ -6,10 +6,13 @@
             <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Consultas</h1>
             <div class="row mt-3" style="background: rgba(255,255,255,0.46); border-radius: 5px;">
                 <div class="col">
-                    <input class="border rounded" type="search" placeholder="Nombre de la consulta"
-                        style="margin-left: 16px;">
-                    <button class="btn btn-primary" type="button"
-                        style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
+                    <!-- Formulario de búsqueda -->
+                    <form method="GET" action="{{ route('gestion_consultas_a') }}">
+                        <input class="border rounded" type="search" name="search" value="{{ request('search') }}"
+                            placeholder="Nombre de la consulta" style="margin-left: 16px;">
+                        <button class="btn btn-primary" type="submit"
+                            style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
+                    </form>
                 </div>
                 <div class="col text-end">
                     <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
@@ -41,12 +44,14 @@
                                     <input type="checkbox" class="consulta-checkbox" data-id="{{ $consulta->id }}">
                                 </td>
                                 <td>
-                                    <a href="{{ route('consulta.responder', ['id' => $consulta->id]) }}"
-                                        class="btn btn-primary {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}"
-                                        style="background: rgba(76,24,188,0.61);"
-                                        {{ $consulta->estado == 'respondida' ? 'disabled' : '' }}>
-                                        {{ $consulta->estado == 'respondida' ? 'Respondida' : 'Responder' }}
-                                     </a>
+                                    @if ($consulta->respuestas && $consulta->respuestas->isNotEmpty())
+                                        <span class="btn btn-secondary disabled">Respondida</span>
+                                    @else
+                                        <a href="{{ route('consulta.responder', ['id' => $consulta->id]) }}"
+                                            class="btn btn-primary" style="background: rgba(76,24,188,0.61);">
+                                            Responder
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -88,7 +93,7 @@
 
                     if (selectedIds.length > 0) {
                         // Enviar la solicitud de eliminación al backend usando AJAX
-                        fetch('/consultas/eliminar', {
+                        fetch('/consulta/eliminar', {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
@@ -105,10 +110,13 @@
                                     // Recargar la página o actualizar la lista para reflejar los cambios
                                     location.reload();
                                 } else {
-                                    alert("Ocurrió un error al eliminar las consultas.");
+                                    alert("Ocurrió un error al eliminar las consultas: " + data.message);
                                 }
                             })
-                            .catch(error => console.error('Error:', error));
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert("Ocurrió un error inesperado. Por favor, intenta nuevamente.");
+                            });
                     } else {
                         alert("No ha seleccionado ninguna consulta para eliminar.");
                     }

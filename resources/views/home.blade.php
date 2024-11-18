@@ -62,7 +62,7 @@
                         <div class="card-body">
                             <h4 class="text-center card-title"><strong>Gestión de Usuarios</strong><br></h4>
                             <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Donec id elit non mi porta gravida at eget metus.</p>
-                            <div class="d-flex justify-content-center"><a class="btn btn-primary" role="button" href="{{ route('profile.edit') }}">Usuarios</a></div>
+                            <div class="d-flex justify-content-center"><a class="btn btn-primary" role="button" href="{{ route('gestion_usuarios') }}">Usuarios</a></div>
                         </div>
                     </div>
                 </div>

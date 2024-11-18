@@ -48,7 +48,7 @@
         </div>
         <div class="container" style="margin-top: 12px;">
             <div class="table-responsive text-center border rounded border-4 border-dark" style="background: #ffffff;">
-                <form id="delete-form" method="POST" action="{{ route('consultas.eliminar') }}">
+                <form id="delete-form" method="POST" action="#">
                     @csrf
                     <table class="table table-striped-columns table-bordered">
                         <thead class="border rounded border-2 border-dark">

@@ -88,7 +88,7 @@
                         <button class="btn btn-primary mx-2" data-bs-toggle="modal"
                             data-bs-target="#modal-2">Enviar</button>
                     </div>
-                    <textarea class="form-control-lg mt-2" placeholder="Mensaje de respuesta" style="width: 90%;" required></textarea>
+                    <textarea class="form-control-lg mt-2" id="detalle_respuesta" placeholder="Mensaje de respuesta" style="width: 90%;" required></textarea>
                 </div>
                 <div class="col-1 invisible"></div>
             </div>
@@ -98,8 +98,8 @@
         <div class="modal fade" id="modal-1" tabindex="-1" aria-labelledby="modal-1-label" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
-                    <!-- Formulario para asignar la cotización -->
-                    <form id="form-seleccionar-cotizacion" action="{{ route('cotizaciones.asignar') }}" method="POST">
+                    <!-- Formulario para seleccionar la cotización temporalmente -->
+                    <form id="form-seleccionar-cotizacion-temporal">
                         @csrf
                         <!-- Enviar el user_id y consulta_id ocultos -->
                         <input type="hidden" name="user_id" value="{{ $consulta->user_id }}">
@@ -130,8 +130,7 @@
                                                 <td>{{ $cotizacion->nombre_cotizacion }}</td>
                                                 <td>{{ $cotizacion->detalle }}</td>
                                                 <td>{{ $cotizacion->user?->name ?? 'No asignado' }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($cotizacion->fecha)->format('d/m/Y') }}
-                                                </td>
+                                                <td>{{ \Carbon\Carbon::parse($cotizacion->fecha)->format('d/m/Y') }}</td>
                                                 <td>
                                                     @if ($cotizacion->adjunto && pathinfo($cotizacion->adjunto, PATHINFO_EXTENSION) == 'pdf')
                                                         <iframe src="{{ Storage::url($cotizacion->adjunto) }}"
@@ -145,8 +144,8 @@
                                                     @endif
                                                 </td>
                                                 <td class="text-center">
-                                                    <input type="radio" name="cotizacion_id"
-                                                        value="{{ $cotizacion->id }}" required>
+                                                    <input type="radio" name="cotizacion_id_temporal"
+                                                        value="{{ $cotizacion->id }}">
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -157,7 +156,7 @@
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Volver</button>
-                            <button type="submit" class="btn btn-primary">Aceptar</button>
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="seleccionar-cotizacion">Aceptar</button>
                         </div>
                     </form>
                 </div>
@@ -193,10 +192,33 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Aceptar</button>
+                        <form action="{{ route('respuesta.store', $consulta->id) }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="nombre_respuesta" value="Respuesta ({{ $consulta->nombre_consulta }})">
+                            <input type="hidden" name="detalle" id="detalle_respuesta_final">
+                            <input type="hidden" name="fecha" value="{{ now()->format('Y-m-d') }}">
+                            <input type="hidden" name="user_id" value="{{ $consulta->user_id }}">
+                            <input type="hidden" name="consulta_id" value="{{ $consulta->id }}">
+                            <input type="hidden" name="cotizacion_id" id="cotizacion_id_final">
+                            <button type="submit" class="btn btn-primary">Aceptar</button>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
     </header>
+
+    <script>
+        document.getElementById('seleccionar-cotizacion').addEventListener('click', function () {
+            const cotizacionSeleccionada = document.querySelector('input[name="cotizacion_id_temporal"]:checked');
+            if (cotizacionSeleccionada) {
+                document.getElementById('cotizacion_id_final').value = cotizacionSeleccionada.value;
+            }
+        });
+
+        document.querySelector('button[data-bs-target="#modal-2"]').addEventListener('click', function () {
+            document.getElementById('detalle_respuesta_final').value = document.getElementById('detalle_respuesta').value;
+        });
+    </script>
 </x-app-layout>
+

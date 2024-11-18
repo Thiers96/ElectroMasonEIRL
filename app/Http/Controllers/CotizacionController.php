@@ -23,6 +23,7 @@ class CotizacionController extends Controller
             ->when($search, function ($query, $search) {
                 return $query->where('nombre_cotizacion', 'like', "%{$search}%");
             })
+            ->orderBy('fecha', 'desc') // Ordenar por fecha descendente
             ->get();
 
         return view('cotizacion.gestion_cotizacion_a', compact('cotizaciones'));
@@ -167,5 +168,21 @@ class CotizacionController extends Controller
         $consulta->save();
 
         return redirect()->back()->with('success', 'Cotización asignada correctamente y consulta actualizada.');
+    }
+
+    public function eliminar(Request $request)
+    {
+        try {
+            $request->validate([
+                'ids' => 'required|array',
+                'ids.*' => 'exists:cotizacion,id'
+            ]);
+
+            Cotizacion::whereIn('id', $request->ids)->delete();
+
+            return response()->json(['success' => true], 200);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
     }
 }

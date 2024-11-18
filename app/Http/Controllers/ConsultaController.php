@@ -9,18 +9,32 @@ use Illuminate\Support\Facades\Auth;
 
 class ConsultaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
+        $search = $request->input('search'); // Capturamos el término de búsqueda
 
         // Verificar si el usuario es administrador o no
         if ($user->rol_id == '1') {
-            // Si es administrador, obtener todas las consultas con la relación de usuario
-            $consultas = Consulta::with('user')->get();
+            // Si es administrador, obtener todas las consultas con el filtro de búsqueda
+            $consultas = Consulta::with(['user', 'respuestas'])
+                ->when($search, function ($query, $search) {
+                    return $query->where('nombre_consulta', 'like', "%{$search}%");
+                })
+                ->orderBy('fecha', 'desc')
+                ->get();
+
             return view('consulta.gestion_consultas_a', compact('consultas'));
         } else {
-            // Si es usuario normal, obtener solo sus consultas
-            $consultas = Consulta::where('user_id', $user->id)->with('user')->get();
+            // Si es usuario normal, obtener solo sus consultas con el filtro de búsqueda
+            $consultas = Consulta::where('user_id', $user->id)
+                ->with(['user', 'respuestas'])
+                ->when($search, function ($query, $search) {
+                    return $query->where('nombre_consulta', 'like', "%{$search}%");
+                })
+                ->orderBy('fecha', 'desc')
+                ->get();
+
             return view('consulta.gestion_consultas', compact('consultas'));
         }
     }
@@ -76,23 +90,25 @@ class ConsultaController extends Controller
 
     public function eliminar(Request $request)
     {
-        $user = Auth::user();
-
-        // Verificar si el usuario tiene permisos para eliminar consultas
-        if ($user->rol_id == '1') {
+        try {
             $request->validate([
                 'ids' => 'required|array',
-                'ids.*' => 'exists:consultas,id'
+                'ids.*' => 'exists:consulta,id'
             ]);
 
-            try {
-                Consulta::whereIn('id', $request->ids)->delete();
-                return redirect()->route('gestion_consultas_a')->with('success', 'Consultas eliminadas con éxito.');
-            } catch (\Exception $e) {
-                return redirect()->route('gestion_consultas_a')->with('error', 'Error al eliminar las consultas: ' . $e->getMessage());
-            }
-        } else {
-            return redirect()->route('gestion_consultas_user')->with('error', 'No tiene permisos para eliminar consultas.');
+            Consulta::whereIn('id', $request->ids)->delete();
+            return response()->json(['success' => true], 200);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
+    }
+
+    public function show($id)
+    {
+        // Verificar si existe la consulta con el ID proporcionado
+        $consulta = Consulta::findOrFail($id);
+
+        // Retornar la vista con la información de la consulta
+        return view('consulta.show', compact('consulta'));
     }
 }
