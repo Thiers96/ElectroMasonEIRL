@@ -1,8 +1,11 @@
 <x-app-layout>
-    <x-slot name="title">Consultas</x-slot>
+    <x-slot name="title">Respuesta</x-slot>
     <header class="bg-primary masthead">
         <div class="container mt-5">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Consultas</h1>
+            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg" 
+                style="background-color: rgba(255, 255, 255, 0.8); padding: 10px; font-weight: bold;">
+                Consulta
+            </h1>
 
             <!-- Tabla de Consultas -->
             <div class="table-responsive text-center border rounded border-5"
@@ -12,7 +15,7 @@
                         <tr class="border rounded">
                             <th class="border rounded border-dark">{{ $consulta->nombre_consulta }}</th>
                             <th class="border rounded border-dark"><strong>{{ $consulta->user->name }}</strong></th>
-                            <th class="border rounded border-dark">
+                            <th class="border rounded border-dark text-end">
                                 <strong>{{ \Carbon\Carbon::parse($consulta->fecha)->format('d/m/Y') }}</strong>
                             </th>
                         </tr>
@@ -27,10 +30,10 @@
                 </table>
             </div>
 
-            <!-- Archivos Adjuntos -->
+            <!-- Archivos Adjuntos de la Consulta -->
             @if ($consulta->adjunto)
                 <div class="container mt-4">
-                    <h5>Archivos Adjuntos:</h5>
+                    <h5 class="p-3 rounded" style="background-color: rgba(255, 255, 255, 0.8);">Archivos Adjuntos de la Consulta:</h5>
                     <div class="row">
                         @foreach (json_decode($consulta->adjunto) as $adjunto)
                             <div class="col-12 mb-2">
@@ -57,26 +60,37 @@
                 </div>
             @endif
 
-            <!-- Responder Consulta -->
-            <div class="row mt-3">
-                <div class="col-1 invisible"></div>
-                <div class="col text-center p-3"
-                    style="background: #ffffff; border: solid 1px #212529; border-radius: 5px;">
-                    <h3>Responder consulta</h3>
-                    <div class="d-flex justify-content-center mt-3">
-                        <a class="btn btn-primary mx-2" href="{{ route('cotizaciones.create') }}">Crear Cotizacion</a>
-                        <button class="btn btn-primary mx-2" data-bs-toggle="modal" data-bs-target="#modal-1">Adjuntar
-                            Cotizacion</button>
-                        <button class="btn btn-primary mx-2" data-bs-toggle="modal"
-                            data-bs-target="#modal-2">Enviar</button>
+            <!-- Detalle de Respuesta -->
+            @if ($respuesta)
+                <div class="container mt-4" style="background: #ffffff; border-radius: 10px; padding: 20px;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="p-3 rounded" style="background-color: rgba(255, 255, 255, 0.8);">Detalle de la Respuesta:</h5>
+                        <strong>{{ \Carbon\Carbon::parse($respuesta->fecha)->format('d/m/Y') }}</strong>
                     </div>
-                    <textarea class="form-control-lg mt-2" placeholder="Mensaje de respuesta" style="width: 90%;" required></textarea>
+                    <div class="text-center border rounded border-3 border-dark p-3 mt-2">
+                        <p>{{ $respuesta->detalle }}</p>
+                    </div>
                 </div>
-                <div class="col-1 invisible"></div>
-            </div>
-        </div>
 
-        
+                <!-- Archivo Adjunto de la Cotización Asociada -->
+                @if ($respuesta->cotizacion && $respuesta->cotizacion->adjunto)
+                    <div class="container mt-4">
+                        <h5 class="p-3 rounded" style="background-color: rgba(255, 255, 255, 0.8);">Archivo Adjunto de la Cotización Asociada:</h5>
+                        @if (pathinfo($respuesta->cotizacion->adjunto, PATHINFO_EXTENSION) == 'pdf')
+                            <iframe src="{{ Storage::url($respuesta->cotizacion->adjunto) }}" width="100%" height="500px"
+                                class="mb-2 border rounded"></iframe>
+                            <a href="{{ Storage::url($respuesta->cotizacion->adjunto) }}" target="_blank"
+                                class="btn btn-link">Abrir PDF en otra ventana</a>
+                        @else
+                            <a href="{{ Storage::url($respuesta->cotizacion->adjunto) }}" target="_blank"
+                                class="btn btn-secondary">
+                                Ver Archivo Adjunto
+                            </a>
+                        @endif
+                    </div>
+                @endif
+            @endif
+        </div>
 
         <!-- Mostrar mensaje de éxito -->
         @if (session('success'))
@@ -92,25 +106,5 @@
             </div>
         @endif
 
-        <!-- Modal Confirmación de Envío -->
-        <div class="modal fade" id="modal-2" tabindex="-1" aria-labelledby="modal-2-label" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h3 class="modal-title" id="modal-2-label">¿Estás seguro que quieres enviar la respuesta?</h3>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p class="text-center">Asegúrate que todos los datos sean correctos antes de enviar la
-                            respuesta.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Aceptar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </header>
 </x-app-layout>

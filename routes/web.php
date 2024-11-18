@@ -80,8 +80,12 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':2'])->group(fun
     // consultas
     Route::get('/gestion_consultas_user', [ConsultaController::class, 'index'])->name('gestion_consultas_user');
     Route::get('/consulta/create', [ConsultaController::class, 'create'])->name('consultas.create');
+    Route::post('/consulta/eliminar', [ConsultaController::class, 'eliminar'])->name('consulta.eliminar');
     Route::post('/consulta/store', [ConsultaController::class, 'store'])->name('consultas.store');
 
+    // respuesta
+    Route::get('/respuesta/{id}', [RespuestaController::class, 'show'])->name('respuesta.show');
+    
     // proyectos
     Route::get('/gestion_proyectos_user', [ProyectoController::class, 'index'])->name('gestion_proyectos_user');
     Route::get('/proyecto/{id}', [ProyectoController::class, 'show'])->name('proyectos.show_user');

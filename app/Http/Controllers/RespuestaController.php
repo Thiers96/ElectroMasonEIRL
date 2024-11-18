@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Http\Controllers;
 
@@ -44,8 +44,15 @@ class RespuestaController extends Controller
 
     public function show($id)
     {
-        $respuesta = Respuesta::findOrFail($id);
-        return view('consulta.respuesta', compact('respuesta'));
+        $respuesta = Respuesta::with('cotizacion')->findOrFail($id);
+        $consulta = $respuesta->consulta;
+
+        // Marcar la respuesta como vista
+        if (!$respuesta->visto) {
+            $respuesta->visto = true;
+            $respuesta->save();
+        }
+
+        return view('consulta.respuesta', compact('respuesta', 'consulta'));
     }
 }
-

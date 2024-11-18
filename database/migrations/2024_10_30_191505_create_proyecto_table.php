@@ -70,6 +70,7 @@ return new class extends Migration
             $table->text('detalle');
             $table->date('fecha');
             $table->json('adjunto')->nullable();
+            $table->boolean('visto')->default(false); // Campo para indicar si la respuesta ha sido vista
             //Llaves foraneas
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('consulta_id');

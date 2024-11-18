@@ -17,5 +17,13 @@ class Respuesta extends Model
         'consulta_id',
         'cotizacion_id',
     ];
-    
+
+    public function consulta()
+    {
+        return $this->belongsTo(Consulta::class, 'consulta_id');
+    }
+    public function cotizacion()
+    {
+        return $this->belongsTo(Cotizacion::class, 'cotizacion_id');
+    }
 }

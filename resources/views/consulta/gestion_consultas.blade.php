@@ -1,6 +1,7 @@
 <x-app-layout>
     <x-slot name="title">Gestión Consultas</x-slot>
     <header class="bg-primary masthead">
+        <!-- Modal de confirmación para eliminar -->
         <div class="modal fade" role="dialog" tabindex="-1" id="modal-1">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
@@ -27,9 +28,13 @@
                 </div>
             </div>
         </div>
+
+        <!-- Encabezado de la página -->
         <div class="container">
             <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Consultas</h1>
         </div>
+
+        <!-- Barra de búsqueda y botones de acción -->
         <div class="container">
             <div class="row" style="background: rgba(255,255,255,0.46);border-radius: 5px;">
                 <div class="col">
@@ -46,9 +51,11 @@
                 </div>
             </div>
         </div>
+
+        <!-- Tabla de consultas -->
         <div class="container" style="margin-top: 12px;">
             <div class="table-responsive text-center border rounded border-4 border-dark" style="background: #ffffff;">
-                <form id="delete-form" method="POST" action="#">
+                <form id="delete-form" method="POST" action="{{ route('consulta.eliminar') }}">
                     @csrf
                     <table class="table table-striped-columns table-bordered">
                         <thead class="border rounded border-2 border-dark">
@@ -70,14 +77,20 @@
                                         <input type="checkbox" name="ids[]" value="{{ $consulta->id }}">
                                     </td>
                                     <td class="align-items-center align-content-center">
-                                        @if ($consulta->estado == 'Pendiente')
-                                            <button class="btn btn-primary disabled" type="button"
-                                                style="background: rgba(76,24,188,0.61);"
-                                                disabled="">Pendiente</button>
+                                        @if ($consulta->respuestas->isEmpty())
+                                            <button class="btn btn-secondary" type="button" disabled>Sin
+                                                Respuesta</button>
                                         @else
-                                            <a class="btn btn-primary" role="button"
-                                                style="background: rgb(24,188,80);"
-                                                href="#">Respondida</a>
+                                            @php
+                                                $respuesta = $consulta->respuestas->first();
+                                            @endphp
+                                            @if ($respuesta->visto ?? false)
+                                                <a href="{{ route('respuesta.show', ['id' => $respuesta->id]) }}"
+                                                    class="btn btn-success">Visto</a>
+                                            @else
+                                                <a href="{{ route('respuesta.show', ['id' => $respuesta->id]) }}"
+                                                    class="btn btn-warning">Pendiente</a>
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>
@@ -87,11 +100,48 @@
                 </form>
             </div>
         </div>
+
     </header>
 
+    <!-- Script para enviar el formulario de eliminación -->
     <script>
         document.getElementById('delete-button').addEventListener('click', function() {
-            document.getElementById('delete-form').submit();
+            // Recoger los IDs de las consultas seleccionadas
+            let selectedIds = [];
+            document.querySelectorAll('input[name="ids[]"]:checked').forEach(function(checkbox) {
+                selectedIds.push(checkbox.value);
+            });
+
+            if (selectedIds.length > 0) {
+                // Enviar la solicitud de eliminación al backend usando AJAX
+                fetch('{{ route('consulta.eliminar') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                                'content')
+                        },
+                        body: JSON.stringify({
+                            ids: selectedIds
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Recargar la página o actualizar la lista para reflejar los cambios
+                            location.reload();
+                        } else {
+                            alert("Ocurrió un error al eliminar las consultas: " + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert("Ocurrió un error inesperado. Por favor, intenta nuevamente.");
+                    });
+            } else {
+                alert("No ha seleccionado ninguna consulta para eliminar.");
+            }
         });
     </script>
+
 </x-app-layout>
