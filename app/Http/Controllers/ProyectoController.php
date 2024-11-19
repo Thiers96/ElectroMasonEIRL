@@ -8,33 +8,47 @@ use Illuminate\Support\Facades\Auth;
 
 class ProyectoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
-        
-        // Verificar si el usuario es administrador o no
+
+        // Obtener el término de búsqueda
+        $search = $request->input('search');
+
+        // Verificar si el usuario es administrador o cliente
         if ($user->rol_id == '1') {
-            // Si es administrador, obtener todos los proyectos
-            $proyectos = Proyecto::all();
+            // Si es administrador, obtener todos los proyectos o filtrar por búsqueda
+            $proyectos = Proyecto::when($search, function ($query, $search) {
+                return $query->where('nombre_proyecto', 'like', '%' . $search . '%');
+            })->get();
             return view('proyecto.gestion_proyecto_a', compact('proyectos'));
         } else {
-            // Si es usuario normal, obtener solo sus proyectos
-            $proyectos = Proyecto::where('user_id', $user->id)->get();
+            // Si es usuario normal, obtener solo sus proyectos o filtrar por búsqueda
+            $proyectos = Proyecto::where('user_id', $user->id)
+                ->when($search, function ($query, $search) {
+                    return $query->where('nombre_proyecto', 'like', '%' . $search . '%');
+                })->get();
             return view('proyecto.gestion_proyecto', compact('proyectos'));
         }
     }
+
 
     public function create()
     {
         // Solo los administradores pueden crear nuevos proyectos
         $user = Auth::user();
+        $cotizaciones = \App\Models\Cotizacion::all();
+        $clientes = \App\Models\User::where('rol_id', 2)->get(); // Obtener usuarios con rol cliente
+        $administradores = \App\Models\User::where('rol_id', 1)->get(); // Obtener usuarios con rol administrador
+        $ciudades = \App\Models\Ciudad::all(); // Obtener todas las ciudades
 
         if ($user->rol_id == '1') {
-            return view('proyecto.crear_proyecto');
+            return view('proyecto.crear_proyecto', compact('cotizaciones', 'clientes', 'administradores', 'ciudades'));
         } else {
             return redirect()->route('gestion_proyectos')->with('error', 'No tiene permisos para crear proyectos.');
         }
     }
+
 
     public function show($id)
     {
@@ -71,5 +85,52 @@ class ProyectoController extends Controller
                 return redirect()->route('gestion_proyectos')->with('error', 'No se seleccionaron proyectos para eliminar.');
             }
         }
+    }
+
+    public function store(Request $request)
+    {
+        // Validar los datos ingresados por el usuario
+        $request->validate([
+            'nombre_proyecto' => 'required|string|max:255',
+            'detalle' => 'required|string',
+            'fecha_ini' => 'required|date',
+            'fecha_fin' => 'required|date|after_or_equal:fecha_ini',
+            'cliente_id' => 'required|exists:users,id',
+            'ciudad_id' => 'required|exists:ciudad,id',
+            'cotizacion_id' => 'required|exists:cotizacion,id',
+        ]);
+
+        // Crear un nuevo proyecto con los datos validados
+        $proyecto = new Proyecto();
+        $proyecto->nombre_proyecto = $request->input('nombre_proyecto');
+        $proyecto->detalle = $request->input('detalle');
+        $proyecto->fecha_ini = $request->input('fecha_ini');
+        $proyecto->fecha_fin = $request->input('fecha_fin');
+        $proyecto->user_id = $request->input('cliente_id'); // Asignar el cliente
+        $proyecto->ciudad_id = $request->input('ciudad_id');
+        $proyecto->cotizacion_id = $request->input('cotizacion_id');
+        $proyecto->fase_id = 1; // Al crear el proyecto, se le asigna la fase inicial "1"
+        $proyecto->observaciones = 'Sin Problemas'; // Por defecto
+
+        // Guardar el proyecto en la base de datos
+        $proyecto->save();
+
+        // Redirigir a la lista de proyectos con un mensaje de éxito
+        return redirect()->route('gestion_proyectos')->with('success', 'Proyecto creado exitosamente.');
+    }
+
+    public function cambiarEstado($id)
+    {
+        // Lógica para cambiar o visualizar el estado del proyecto
+        $proyecto = Proyecto::findOrFail($id);
+        // Por ejemplo, cambiar de estado
+        if ($proyecto->estado === 'en_proceso') {
+            $proyecto->estado = 'finalizado';
+        } else {
+            $proyecto->estado = 'en_proceso';
+        }
+        $proyecto->save();
+
+        return redirect()->route('gestion_proyectos')->with('success', 'Estado del proyecto actualizado');
     }
 }

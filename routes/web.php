@@ -24,6 +24,12 @@ Route::get('/register', function () {
     return view('register');
 })->name('register');
 
+// Rutas accesibles por administradores y clientes para ver las respuestas
+Route::middleware(['auth', 'verified'])->group(function () {
+    // respuesta
+    Route::get('/respuesta/{id}', [RespuestaController::class, 'show'])->name('respuesta.show');
+});
+
 // Agregamos un middleware que verifica si el usuario tiene el rol de administrador
 Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(function () {
     // menu
@@ -34,18 +40,19 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     // Usuarios
     Route::get('/gestion_usuarios', [UserController::class, 'index'])->name('gestion_usuarios');
     Route::post('/usuarios/eliminar', [UserController::class, 'eliminar'])->name('usuarios.eliminar');
+
     // consultas
     Route::get('/gestion_consultas_a', [ConsultaController::class, 'index'])->name('gestion_consultas_a');
     Route::post('/consulta/eliminar', [ConsultaController::class, 'eliminar'])->name('consulta.eliminar');
     Route::get('/consulta/{id}/responder', [ConsultaController::class, 'mostrarRespuesta'])->name('consulta.responder');
 
-    //resouesta 
+    //respuestas
     Route::post('/respuesta/store/{consultaId}', [RespuestaController::class, 'store'])->name('respuesta.store');
 
     // cotizaciones
-    // Ruta para la gestión de cotizaciones (lista principal)
+    // Rutas para la gestión de cotizaciones (lista principal)
     Route::get('/gestion_cotizaciones', [CotizacionController::class, 'index'])->name('gestion_cotizaciones');
-    // Ruta para la creación de una nueva cotización
+    // Rutas para creación, eliminación y edición de cotizaciones
     Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
     // Ruta para mostrar una cotización específica (debe ir después de 'create')
     Route::get('/cotizaciones/{id}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
@@ -66,9 +73,11 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::get('/gestion_proyectos', [ProyectoController::class, 'index'])->name('gestion_proyectos');
     Route::get('/proyectos/create', [ProyectoController::class, 'create'])->name('proyectos.create');
     Route::get('/proyectos/{id}', [ProyectoController::class, 'show'])->name('proyectos.show');
+    // Ruta para almacenar un nuevo proyecto
+    Route::post('/proyectos/store', [ProyectoController::class, 'store'])->name('proyectos.store');
+    Route::get('/proyectos/{id}/estado', [ProyectoController::class, 'cambiarEstado'])->name('proyecto.estado');
     Route::post('/proyectos/eliminar', [ProyectoController::class, 'eliminar'])->name('proyectos.eliminar');
 });
-
 
 // Agregamos un middleware que verifica si el usuario tiene el rol de cliente
 Route::middleware(['auth', 'verified', RoleMiddleware::class . ':2'])->group(function () {
@@ -83,9 +92,6 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':2'])->group(fun
     Route::post('/consulta/eliminar', [ConsultaController::class, 'eliminar'])->name('consulta.eliminar');
     Route::post('/consulta/store', [ConsultaController::class, 'store'])->name('consultas.store');
 
-    // respuesta
-    Route::get('/respuesta/{id}', [RespuestaController::class, 'show'])->name('respuesta.show');
-    
     // proyectos
     Route::get('/gestion_proyectos_user', [ProyectoController::class, 'index'])->name('gestion_proyectos_user');
     Route::get('/proyecto/{id}', [ProyectoController::class, 'show'])->name('proyectos.show_user');

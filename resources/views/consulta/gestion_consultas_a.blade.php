@@ -45,7 +45,8 @@
                                 </td>
                                 <td>
                                     @if ($consulta->respuestas && $consulta->respuestas->isNotEmpty())
-                                        <span class="btn btn-secondary disabled">Respondida</span>
+                                        <a href="{{ route('respuesta.show', ['id' => $consulta->respuestas->first()->id]) }}"
+                                            class="btn btn-secondary">Ver Respuesta</a>
                                     @else
                                         <a href="{{ route('consulta.responder', ['id' => $consulta->id]) }}"
                                             class="btn btn-primary" style="background: rgba(76,24,188,0.61);">

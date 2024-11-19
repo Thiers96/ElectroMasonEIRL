@@ -4,20 +4,26 @@
     <header class="bg-primary masthead">
         <div class="container">
             <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Proyectos</h1>
-            
+
             <div class="row mt-3" style="background: rgba(255,255,255,0.46); border-radius: 5px;">
                 <div class="col">
-                    <input class="border rounded" type="search" placeholder="Nombre del Proyecto" style="margin-left: 16px;">
-                    <button class="btn btn-primary" type="button" style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
+                    <input class="border rounded" type="search" placeholder="Nombre del Proyecto"
+                        style="margin-left: 16px;">
+                    <button class="btn btn-primary" type="button"
+                        style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
                 </div>
                 <div class="col text-end">
-                    <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 15px;" href="{{ route('proyectos.create') }}">Crear</a>
-                    <button class="btn btn-primary" type="button" style="background: rgb(62,140,228); margin-right: 19px;">Editar</button>
-                    <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal">Eliminar</button>
+                    <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 15px;"
+                        href="{{ route('proyectos.create') }}">Crear</a>
+                    <button class="btn btn-primary" type="button"
+                        style="background: rgb(62,140,228); margin-right: 19px;">Editar</button>
+                    <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
+                        data-bs-target="#deleteModal">Eliminar</button>
                 </div>
             </div>
 
-            <div class="table-responsive text-center border rounded border-4 border-dark mt-3" style="background: #ffffff;">
+            <div class="table-responsive text-center border rounded border-4 border-dark mt-3"
+                style="background: #ffffff;">
                 <table class="table table-striped-columns table-bordered">
                     <thead class="border rounded border-2 border-dark">
                         <tr>
@@ -25,7 +31,7 @@
                             <th>Detalle</th>
                             <th>Nombre Cliente</th>
                             <th>Fecha</th>
-                            <th>Estado</th>
+                            <th>Fase</th>
                             <th>Selecciona</th>
                         </tr>
                     </thead>
@@ -34,15 +40,16 @@
                             <tr>
                                 <td>{{ $proyecto->nombre_proyecto }}</td>
                                 <td>{{ $proyecto->detalle }}</td>
-                                <td>{{ $proyecto->cliente->nombre }} {{ $proyecto->cliente->apellido }}</td>
-                                <td>{{ \Carbon\Carbon::parse($proyecto->fecha_ini)->format('d/m/Y') }}</td>
                                 <td>
-                                    <a href="{{ route('proyecto.estado', $proyecto->id) }}" 
-                                        class="btn btn-primary {{ $proyecto->estado == 'finalizado' ? 'disabled' : '' }}" 
-                                        style="background: {{ $proyecto->estado == 'finalizado' ? '#6c757d' : '#007bff' }};">
-                                        {{ $proyecto->estado == 'finalizado' ? 'Finalizado' : 'En proceso' }}
-                                    </a>
+                                    @if ($proyecto->cliente)
+                                        {{ $proyecto->cliente->name }} {{ $proyecto->cliente->apellido ?? '' }}
+                                    @else
+                                        No asignado
+                                    @endif
                                 </td>
+
+                                <td>{{ \Carbon\Carbon::parse($proyecto->fecha_ini)->format('d/m/Y') }}</td>
+                                <td>{{ $proyecto->fase->nombre ?? 'Fase no asignada' }}</td>
                                 <td class="d-flex justify-content-center" style="padding-top: 16px;">
                                     <input type="checkbox" class="proyecto-checkbox" data-id="{{ $proyecto->id }}">
                                 </td>
@@ -60,7 +67,8 @@
                     <div class="modal-body text-center">
                         <p>¿Desea eliminar los proyectos seleccionados?</p>
                         <button type="button" id="confirmDelete" class="btn btn-primary text-white">Aceptar</button>
-                        <button type="button" class="btn btn-secondary text-white" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-secondary text-white"
+                            data-bs-dismiss="modal">Cancelar</button>
                     </div>
                 </div>
             </div>
@@ -89,7 +97,8 @@
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                        .getAttribute('content')
                                 },
                                 body: JSON.stringify({
                                     ids: selectedIds
