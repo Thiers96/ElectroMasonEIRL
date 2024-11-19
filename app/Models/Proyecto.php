@@ -42,4 +42,8 @@ class Proyecto extends Model
     {
         return $this->belongsTo(Ciudad::class);
     }
+    public function cotizacion()
+    {
+        return $this->belongsTo(Cotizacion::class, 'cotizacion_id');
+    }
 }

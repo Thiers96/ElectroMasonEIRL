@@ -76,6 +76,8 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     // Ruta para almacenar un nuevo proyecto
     Route::post('/proyectos/store', [ProyectoController::class, 'store'])->name('proyectos.store');
     Route::get('/proyectos/{id}/estado', [ProyectoController::class, 'cambiarEstado'])->name('proyecto.estado');
+    Route::get('/proyectos/{id}/edit', [ProyectoController::class, 'edit'])->name('proyectos.edit');
+    Route::post('/proyectos/{id}/update', [ProyectoController::class, 'update'])->name('proyectos.update');
     Route::post('/proyectos/eliminar', [ProyectoController::class, 'eliminar'])->name('proyectos.eliminar');
 });
 

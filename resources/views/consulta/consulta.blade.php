@@ -2,58 +2,147 @@
     <x-slot name="title">Consulta</x-slot>
 
     <header class="bg-primary masthead">
-        <div class="container-fluid" style="margin-top: -50px;">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Crear consulta</h1>
-        </div>
-        <div class="container text-center" style="margin-bottom: 16px;">
-            <form action="{{ route('consultas.store') }}" method="POST" enctype="multipart/form-data" class="text-center">
+        <div class="container">
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Crear consulta</h1>
+
+            <form id="form-crear-consulta" action="{{ route('consultas.store') }}" method="POST"
+                enctype="multipart/form-data">
                 @csrf
-                <input type="text" name="nombre_consulta"
-                    class="border rounded border-5 border-dark form-control form-control-lg m-auto mb-3"
-                    placeholder="Ingrese el nombre de la consulta" required style="width: 25%;">
-                <textarea name="detalle" class="border rounded border-5 border-dark form-control form-control-lg m-auto"
-                    placeholder="Escriba detalladamente su consulta" required></textarea>
-                <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-sm-center align-items-sm-center justify-content-lg-center align-items-lg-center mt-3"
-                    style="background: rgba(255,255,255,0.46);">
-                    <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 32px;"
-                        href="{{ route('gestion_consultas_user') }}">Volver</a>
-                    <input class="border rounded border-3 border-dark form-control-sm" type="file" name="adjuntos[]"
-                        multiple accept="image/*,application/pdf">
-                    <button class="btn btn-primary" type="button"
-                        style="background: rgb(62,140,228); margin-left: 32px;" data-bs-toggle="modal"
-                        data-bs-target="#modal-2">Enviar</button>
+                <div class="table-responsive border rounded" style="background: #ffffff;">
+                    <table class="table table-striped-columns table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Nombre&nbsp;<strong>Consulta</strong></th>
+                                <th style="width: 50%;">Adjuntar Archivos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <input type="text" name="nombre_consulta" placeholder="Ingrese nombre"
+                                        class="form-control" required>
+                                </td>
+                                <td>
+                                    <input class="border rounded border-3 border-dark form-control-sm" type="file"
+                                        id="file-input" multiple accept="image/*,application/pdf"
+                                        onchange="handleFileSelect()">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <label for="detalle" class="form-label"><strong>Detalle de la
+                                            Consulta</strong></label>
+                                    <textarea name="detalle" id="detalle" placeholder="Escriba detalladamente su consulta" class="form-control"
+                                        style="height: 150px;" required></textarea>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
-                <!-- Modal de confirmación -->
-                <div class="modal fade" role="dialog" tabindex="-1" id="modal-2">
-                    <div class="modal-dialog modal-dialog-centered" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h3 class="modal-title text-center">¿Estás seguro que quieres enviar la consulta?</h3>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p class="text-center">Asegúrate que todos los datos sean correctos antes de enviar tu
-                                    consulta</p>
-                            </div>
-                            <div class="modal-footer">
-                                <div class="container">
-                                    <div class="row">
-                                        <div class="col text-center">
-                                            <button class="btn btn-primary" type="button" data-bs-dismiss="modal"
-                                                style="background: rgb(62,140,228);">Cancelar</button>
-                                        </div>
-                                        <div class="col text-center">
-                                            <button class="btn btn-primary" type="submit">Aceptar</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <!-- Vista previa de los archivos adjuntos -->
+                <div id="preview" class="border rounded mt-3 p-3" style="background: #f9f9f9;">
+                    <h5>Vista Previa de Archivos Adjuntados:</h5>
+                    <div id="files-preview"></div>
+                </div>
+
+                <!-- Inputs ocultos para adjuntos -->
+                <div id="hidden-file-inputs" style="display: none;"></div>
+            </form>
+
+            <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-lg-center align-items-lg-center p-2"
+                style="margin-top: 16px; background: rgba(255,255,255,0.46);">
+                <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 32px;"
+                    href="{{ route('gestion_consultas_user') }}">Volver</a>
+                <button class="btn btn-primary" type="button" style="background: rgb(62,140,228); margin-right: 27px;"
+                    data-bs-toggle="modal" data-bs-target="#confirmacionModal">Enviar</button>
+            </div>
+        </div>
+
+        <!-- Modal de Confirmación -->
+        <div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="confirmacionModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="confirmacionModalLabel">Confirmación de Envío de Consulta</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Está seguro de que desea enviar esta consulta?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" onclick="submitForm();">Aceptar</button>
                     </div>
                 </div>
-            </form>
+            </div>
         </div>
     </header>
+
+    <script>
+        let selectedFiles = [];
+
+        function handleFileSelect() {
+            const input = document.getElementById('file-input');
+            const files = Array.from(input.files);
+            selectedFiles = selectedFiles.concat(files);
+            updateFilePreview();
+            updateHiddenInputs();
+        }
+
+        function updateFilePreview() {
+            const preview = document.getElementById('files-preview');
+            preview.innerHTML = '';
+            if (selectedFiles.length === 0) {
+                preview.innerHTML = '<p>No hay archivos adjuntados.</p>';
+            } else {
+                selectedFiles.forEach((file, index) => {
+                    const listItem = document.createElement('div');
+                    listItem.className = 'd-flex justify-content-between align-items-center mb-2';
+                    let fileContent = '';
+                    if (file.type.startsWith('image/')) {
+                        fileContent =
+                            `<img src="${URL.createObjectURL(file)}" alt="${file.name}" class="img-thumbnail" style="max-width: 100px; max-height: 100px;">`;
+                    } else if (file.type === 'application/pdf') {
+                        fileContent =
+                            `<embed src="${URL.createObjectURL(file)}" type="application/pdf" width="100" height="100">`;
+                    }
+                    listItem.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            ${fileContent}
+                            <span class="ms-2">${file.name}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeFile(${index})">Eliminar</button>
+                    `;
+                    preview.appendChild(listItem);
+                });
+            }
+        }
+
+        function updateHiddenInputs() {
+            const hiddenInputsContainer = document.getElementById('hidden-file-inputs');
+            hiddenInputsContainer.innerHTML = '';
+            selectedFiles.forEach((file, index) => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.name = 'adjuntos[]';
+                input.files = new DataTransfer().files;
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                input.files = dataTransfer.files;
+                hiddenInputsContainer.appendChild(input);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFilePreview();
+            updateHiddenInputs();
+        }
+
+        function submitForm() {
+            document.getElementById('form-crear-consulta').submit();
+        }
+    </script>
 </x-app-layout>

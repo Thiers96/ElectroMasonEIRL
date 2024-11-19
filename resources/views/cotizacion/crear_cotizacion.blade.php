@@ -52,7 +52,7 @@
                                             </select>
                                         </td>
                                         <td><input class="form-control cantidad" type="number" min="1"
-                                                onchange="calcularSubtotal(this)" required></td>
+                                                value="1" onchange="calcularSubtotal(this)" required></td>
                                         <td><input class="form-control unidad-medida" type="text" readonly></td>
                                         <td><input class="form-control valor-unitario" type="number" readonly></td>
                                         <td><input class="form-control subtotal" type="number" readonly></td>
@@ -70,6 +70,7 @@
                                     <tr>
                                         <th>Nombre Oficio</th>
                                         <th>Cantidad</th>
+                                        <th>Número de Jornadas</th>
                                         <th>Valor</th>
                                         <th>Subtotal</th>
                                         <th><button class="btn btn-danger"
@@ -83,7 +84,7 @@
                                     <tr>
                                         <td>
                                             <select class="form-select oficio-select"
-                                                onchange="cargarDatosOficio(this)">
+                                                onchange="cargarDatosOficio(this); calcularSubtotalOficioGeneral(this)">
                                                 <option value="" selected>Seleccione Oficio</option>
                                                 @foreach ($manoObras as $manoObra)
                                                     <option value="{{ $manoObra->id }}"
@@ -94,7 +95,11 @@
                                             </select>
                                         </td>
                                         <td><input class="form-control cantidad-oficio" type="number" min="1"
-                                                onchange="calcularSubtotalOficio(this)" required></td>
+                                                value="1" oninput="calcularSubtotalOficioGeneral(this)" required>
+                                        </td>
+                                        <td><input class="form-control numero-jornadas" type="number" min="1"
+                                                value="1" oninput="calcularSubtotalOficioGeneral(this)" required>
+                                        </td>
                                         <td><input class="form-control valor-oficio" type="number" readonly></td>
                                         <td><input class="form-control subtotal-oficio" type="number" readonly></td>
                                         <td class="text-center"><input type="checkbox" class="eliminar-checkbox"></td>
@@ -102,6 +107,38 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <script>
+                            function cargarDatosOficio(selectElement) {
+                                // Cargar el valor del oficio seleccionado en el campo de valor
+                                const selectedOption = selectElement.options[selectElement.selectedIndex];
+                                const valorOficio = selectedOption.getAttribute('data-valor');
+                                const row = selectElement.closest('tr');
+                                row.querySelector('.valor-oficio').value = valorOficio;
+                                calcularSubtotalOficioGeneral(row);
+                            }
+
+                            function calcularSubtotalOficioGeneral(element) {
+                                // Encontrar la fila que contiene el elemento
+                                const row = element.closest('tr');
+                                // Obtener los valores de cantidad, número de jornadas y valor
+                                const cantidad = parseFloat(row.querySelector('.cantidad-oficio').value) || 0;
+                                const numeroJornadas = parseFloat(row.querySelector('.numero-jornadas').value) || 0;
+                                const valor = parseFloat(row.querySelector('.valor-oficio').value) || 0;
+                                // Calcular el subtotal
+                                const subtotal = cantidad * numeroJornadas * valor;
+                                // Asignar el subtotal al campo correspondiente
+                                row.querySelector('.subtotal-oficio').value = subtotal > 0 ? subtotal.toFixed(2) : "0.00";
+                            }
+                        </script>
+
+
+
+
+
+
+
+
                     </div>
 
                     <!-- Pie del modal con botones de acción -->
@@ -123,50 +160,73 @@
             </div>
         </div>
 
+
+
         <!-- Formulario para crear cotización -->
         <div class="container">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Crear Cotización</h1>
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Crear Cotización</h1>
         </div>
-        <div class="container" style="margin-top: 12px;">
-            <!-- Ajuste para el fondo blanco -->
-            <div class="table-responsive border rounded border-4 border-dark bg-white p-4">
+
+        <div class="container">
+            <div class="table-responsive border rounded" style="background: #ffffff;">
                 <table class="table table-striped-columns table-bordered">
                     <thead>
                         <tr>
-                            <th>Nombre Cotización</th>
-                            <th>Detalle</th>
-                            <th>Nombre Cliente</th>
+                            <th style="width: 220.688px;">Nombre&nbsp;<strong>Cotización</strong></th>
+                            <th style="width: 220.688px;">Nombre Cliente</th>
                             <th>Fecha</th>
                             <th>Seleccionar Materiales</th>
                             <th>Adjuntar PDF</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Fila de ingreso de datos para cotización -->
                         <tr>
-                            <td><input type="text" class="form-control" placeholder="Ingrese nombre"
-                                    id="nombreCotizacion" required></td>
                             <td>
-                                <textarea class="form-control" placeholder="Ingrese los detalles" id="detalleCotizacion" style="width: 250px;" required></textarea>
+                                <input type="text" class="form-control" placeholder="Ingrese nombre"
+                                    id="nombreCotizacion" required>
                             </td>
-                            <td><input type="text" class="form-control" placeholder="Nombre y apellido cliente"
-                                    id="nombreCliente" required></td>
-                            <td><input type="date" class="form-control" id="fechaCotizacion" required></td>
-                            <!-- Botón para abrir el modal de selección de materiales -->
                             <td>
-                                <button class="btn btn-primary" type="button" style="background: rgb(62,140,228);"
-                                    data-bs-target="#modal-1" data-bs-toggle="modal">Materiales</button>
+                                <input type="text" class="form-control" placeholder="Nombre y apellido cliente"
+                                    id="nombreCliente" required>
+                            </td>
+                            <td>
+                                <input type="date" class="form-control" id="fechaCotizacion" required>
+                            </td>
+                            <td>
+                                <button class="btn btn-primary form-control" type="button" data-bs-target="#modal-1"
+                                    data-bs-toggle="modal" style="background: rgb(62,140,228);">
+                                    Materiales
+                                </button>
                             </td>
                             <td>
                                 <input type="file" class="form-control" id="archivoPdf" accept="application/pdf"
                                     required>
                             </td>
                         </tr>
+                        <tr>
+                            <td colspan="5">
+                                <label for="detalleCotizacion" class="form-label">
+                                    <strong>Detalle de la Cotización</strong>
+                                </label>
+                                <textarea class="form-control" placeholder="Ingrese los detalles" id="detalleCotizacion"
+                                    style="width: 100%; height: 150px;" required></textarea>
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
-                <div class="d-flex justify-content-between mt-3">
-                    <button class="btn btn-secondary" type="button" onclick="window.history.back();">Volver</button>
-                    <button class="btn btn-success" type="button" onclick="guardarDatos()">Guardar</button>
+                <div class="container mb-3 mt-3">
+                    <div class="row">
+                        <div class="col text-center">
+                            <button class="btn btn-secondary" type="button" onclick="window.history.back();">
+                                Volver
+                            </button>
+                        </div>
+                        <div class="col text-center">
+                            <button class="btn btn-success" type="button" onclick="guardarDatos()">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -311,11 +371,13 @@
                 document.querySelectorAll('#mano-obra-body tr').forEach(row => {
                     const nombre = row.querySelector('.oficio-select option:checked').textContent;
                     const cantidad = row.querySelector('.cantidad-oficio').value;
+                    const numeroJornadas = row.querySelector('.numero-jornadas').value;
                     const valor = row.querySelector('.valor-oficio').value;
                     const subtotal = row.querySelector('.subtotal-oficio').value;
                     manoObra.push({
                         nombre,
                         cantidad,
+                        numeroJornadas,
                         valor,
                         subtotal
                     });

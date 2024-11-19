@@ -32,7 +32,6 @@ class ProyectoController extends Controller
         }
     }
 
-
     public function create()
     {
         // Solo los administradores pueden crear nuevos proyectos
@@ -72,17 +71,17 @@ class ProyectoController extends Controller
             // Si es administrador, eliminar los proyectos seleccionados
             if (!empty($ids)) {
                 Proyecto::whereIn('id', $ids)->delete();
-                return redirect()->route('gestion_proyectos')->with('success', 'Proyectos eliminados con éxito.');
+                return response()->json(['success' => true]);
             } else {
-                return redirect()->route('gestion_proyectos')->with('error', 'No se seleccionaron proyectos para eliminar.');
+                return response()->json(['success' => false, 'message' => 'No se seleccionaron proyectos para eliminar.']);
             }
         } else {
             // Si es usuario normal, eliminar solo sus proyectos seleccionados
             if (!empty($ids)) {
                 Proyecto::whereIn('id', $ids)->where('user_id', $user->id)->delete();
-                return redirect()->route('gestion_proyectos')->with('success', 'Proyectos eliminados con éxito.');
+                return response()->json(['success' => true]);
             } else {
-                return redirect()->route('gestion_proyectos')->with('error', 'No se seleccionaron proyectos para eliminar.');
+                return response()->json(['success' => false, 'message' => 'No se seleccionaron proyectos para eliminar.']);
             }
         }
     }
@@ -132,5 +131,46 @@ class ProyectoController extends Controller
         $proyecto->save();
 
         return redirect()->route('gestion_proyectos')->with('success', 'Estado del proyecto actualizado');
+    }
+
+    public function edit($id)
+    {
+        $user = Auth::user();
+        $proyecto = Proyecto::findOrFail($id);
+        $clientes = \App\Models\User::where('rol_id', 2)->get(); // Obtener usuarios con rol cliente
+        $administradores = \App\Models\User::where('rol_id', 1)->get(); // Obtener usuarios con rol administrador
+        $ciudades = \App\Models\Ciudad::all(); // Obtener todas las ciudades
+        $fases = \App\Models\Fase::all(); // Obtener todas las fases disponibles
+
+        if ($user->rol_id == '1' || $proyecto->user_id == $user->id) {
+            return view('proyecto.editar_proyecto', compact('proyecto', 'clientes', 'administradores', 'ciudades', 'fases'));
+        } else {
+            return redirect()->route('gestion_proyectos')->with('error', 'No tiene permisos para editar este proyecto.');
+        }
+    }
+
+    public function update(Request $request, $id)
+    {
+        // Validar los datos ingresados por el usuario
+        $request->validate([
+            'nombre_proyecto' => 'required|string|max:255',
+            'detalle' => 'required|string',
+            'fecha_ini' => 'required|date',
+            'fecha_fin' => 'required|date|after_or_equal:fecha_ini',
+            'cliente_id' => 'required|exists:users,id',
+            'ciudad_id' => 'required|exists:ciudad,id',
+        ]);
+
+        // Encontrar el proyecto y actualizar los datos
+        $proyecto = Proyecto::findOrFail($id);
+        $proyecto->nombre_proyecto = $request->input('nombre_proyecto');
+        $proyecto->detalle = $request->input('detalle');
+        $proyecto->fecha_ini = $request->input('fecha_ini');
+        $proyecto->fecha_fin = $request->input('fecha_fin');
+        $proyecto->user_id = $request->input('cliente_id');
+        $proyecto->ciudad_id = $request->input('ciudad_id');
+        $proyecto->save();
+
+        return redirect()->route('gestion_proyectos')->with('success', 'Proyecto actualizado exitosamente.');
     }
 }

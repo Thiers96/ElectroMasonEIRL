@@ -2,14 +2,14 @@
     <x-slot name="title">Proyecto</x-slot>
     <header class="bg-primary masthead">
         <div class="container">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Crear Proyectos</h1>
-        </div>
-        <div class="container" style="margin-top: 12px;">
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Crear Proyectos</h1>
+
+
             <form id="form-crear-proyecto" action="{{ route('proyectos.store') }}" method="POST">
                 @csrf
-                <div class="table-responsive border rounded border-4 border-dark" style="background: #ffffff;">
+                <div class="table-responsive border rounded" style="background: #ffffff;">
                     <table class="table table-striped-columns table-bordered">
-                        <thead class="border rounded border-2 border-dark">
+                        <thead>
                             <tr>
                                 <th style="width: 220.688px;">Nombre&nbsp;<strong>Proyecto</strong></th>
                                 <th style="width: 219.781px;">Nombre Cliente</th>
@@ -19,7 +19,7 @@
                                 <th>Selecciona Cotización</th>
                             </tr>
                         </thead>
-                        <tbody class="border rounded border-2 border-dark">
+                        <tbody>
                             <tr>
                                 <td>
                                     <input type="text" name="nombre_proyecto" placeholder="Ingrese nombre"
@@ -76,16 +76,16 @@
                 <input type="hidden" name="fase_id" value="1">
                 <input type="hidden" name="observaciones" value="Sin Problemas">
             </form>
-        </div>
 
-        <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-lg-center align-items-lg-center"
-            style="margin-top: 16px; background: rgba(255,255,255,0.46);">
-            <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 32px;"
-                href="{{ route('gestion_proyectos') }}">Volver</a>
-            <button class="btn btn-primary" type="button" style="background: rgb(62,140,228); margin-right: 27px;"
-                data-bs-toggle="modal" data-bs-target="#confirmacionModal">Generar</button>
-        </div>
 
+            <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-lg-center align-items-lg-center p-2"
+                style="margin-top: 16px; background: rgba(255,255,255,0.46);">
+                <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 32px;"
+                    href="{{ route('gestion_proyectos') }}">Volver</a>
+                <button class="btn btn-primary" type="button" style="background: rgb(62,140,228); margin-right: 27px;"
+                    data-bs-toggle="modal" data-bs-target="#confirmacionModal">Generar</button>
+            </div>
+        </div>
         <!-- Modal de Confirmación -->
         <div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="confirmacionModalLabel"
             aria-hidden="true">

@@ -1,29 +1,35 @@
 <x-app-layout>
     <x-slot name="title">Gestión de Consultas</x-slot>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <header class="bg-primary masthead">
+
         <div class="container">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Consultas</h1>
-            <div class="row mt-3" style="background: rgba(255,255,255,0.46); border-radius: 5px;">
-                <div class="col">
-                    <!-- Formulario de búsqueda -->
-                    <form method="GET" action="{{ route('gestion_consultas_a') }}">
-                        <input class="border rounded" type="search" name="search" value="{{ request('search') }}"
-                            placeholder="Nombre de la consulta" style="margin-left: 16px;">
-                        <button class="btn btn-primary" type="submit"
-                            style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
-                    </form>
-                </div>
-                <div class="col text-end">
-                    <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
-                        data-bs-target="#deleteModal" style="margin-right: 21px;">Eliminar</button>
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Historial de Consultas</h1>
+
+
+            <!-- Barra de búsqueda y botones -->
+            <div class="container my-2">
+                <div class="row pt-2 pb-2" style="background: rgba(255,255,255,0.46); border-radius: 12px;">
+                    <div class="col">
+                        <form method="GET" action="{{ route('gestion_consultas_a') }}">
+                            <input class="border rounded" type="search" name="search" value="{{ request('search') }}"
+                                placeholder="Nombre de la consulta" style="margin-left: 16px;">
+                            <button class="btn btn-primary" type="submit"
+                                style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
+                        </form>
+                    </div>
+                    <div class="col text-end">
+                        <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
+                            data-bs-target="#deleteModal" style="margin-right: 21px;">Eliminar</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="table-responsive text-center border rounded border-4 border-dark mt-3"
-                style="background: #ffffff;">
-                <table class="table table-striped-columns table-bordered">
-                    <thead class="border rounded border-2 border-dark">
+            <!-- Tabla de consultas -->
+            <div class="table-responsive text-center border rounded" style="background: #ffffff;">
+                <table class="table table-bordered">
+                    <thead>
                         <tr>
                             <th>Nombre Consulta</th>
                             <th>Detalle</th>

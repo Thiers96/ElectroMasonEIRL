@@ -3,29 +3,32 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <header class="bg-primary masthead">
         <div class="container">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Proyectos</h1>
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Historial de Proyectos</h1>
 
-            <div class="row mt-3" style="background: rgba(255,255,255,0.46); border-radius: 5px;">
-                <div class="col">
-                    <input class="border rounded" type="search" placeholder="Nombre del Proyecto"
-                        style="margin-left: 16px;">
-                    <button class="btn btn-primary" type="button"
-                        style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
-                </div>
-                <div class="col text-end">
-                    <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 15px;"
-                        href="{{ route('proyectos.create') }}">Crear</a>
-                    <button class="btn btn-primary" type="button"
-                        style="background: rgb(62,140,228); margin-right: 19px;">Editar</button>
-                    <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
-                        data-bs-target="#deleteModal">Eliminar</button>
+            <!-- Barra de búsqueda y botones -->
+            <div class="container my-2">
+                <div class="row p-2" style="background: rgba(255,255,255,0.46); border-radius: 12px;">
+                    <div class="col">
+                        <input class="border rounded" type="search" placeholder="Nombre del Proyecto"
+                            style="margin-left: 16px;">
+                        <button class="btn btn-primary" type="button"
+                            style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
+                    </div>
+                    <div class="col text-end">
+                        <a class="btn btn-primary" role="button"
+                            style="background: rgb(62,140,228); margin-right: 15px;"
+                            href="{{ route('proyectos.create') }}">Crear</a>
+                        <button class="btn btn-primary" type="button" id="btnEditar"
+                            style="background: rgb(62,140,228); margin-right: 19px;">Editar</button>
+                        <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
+                            data-bs-target="#deleteModal">Eliminar</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="table-responsive text-center border rounded border-4 border-dark mt-3"
-                style="background: #ffffff;">
-                <table class="table table-striped-columns table-bordered">
-                    <thead class="border rounded border-2 border-dark">
+            <div class="table-responsive text-center border rounded" style="background: #ffffff;">
+                <table class="table table-bordered">
+                    <thead>
                         <tr>
                             <th>Nombre Proyecto</th>
                             <th>Detalle</th>
@@ -47,7 +50,6 @@
                                         No asignado
                                     @endif
                                 </td>
-
                                 <td>{{ \Carbon\Carbon::parse($proyecto->fecha_ini)->format('d/m/Y') }}</td>
                                 <td>{{ $proyecto->fase->nombre ?? 'Fase no asignada' }}</td>
                                 <td class="d-flex justify-content-center" style="padding-top: 16px;">
@@ -60,7 +62,7 @@
             </div>
         </div>
 
-        {{-- Modal de confirmación --}}
+        {{-- Modal de confirmación para eliminación --}}
         <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content text-white bg-dark">
@@ -74,7 +76,7 @@
             </div>
         </div>
 
-        <!-- Script para mostrar el modal y procesar la eliminación -->
+        <!-- Script para mostrar el modal y procesar la eliminación/edición -->
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 // Mostrar el modal al hacer clic en el botón "Eliminar"
@@ -115,6 +117,24 @@
                             .catch(error => console.error('Error:', error));
                     } else {
                         alert("No ha seleccionado ningún proyecto para eliminar.");
+                    }
+                });
+
+                // Procesar la edición al hacer clic en el botón "Editar"
+                document.querySelector('#btnEditar').addEventListener('click', function() {
+                    // Recoger los IDs de los proyectos seleccionados
+                    let selectedIds = [];
+                    document.querySelectorAll('.proyecto-checkbox:checked').forEach(function(checkbox) {
+                        selectedIds.push(checkbox.getAttribute('data-id'));
+                    });
+
+                    if (selectedIds.length === 1) {
+                        // Redirigir al formulario de edición del proyecto seleccionado
+                        window.location.href = '/proyectos/' + selectedIds[0] + '/edit';
+                    } else if (selectedIds.length > 1) {
+                        alert("Por favor, seleccione solo un proyecto para editar.");
+                    } else {
+                        alert("No ha seleccionado ningún proyecto para editar.");
                     }
                 });
             });

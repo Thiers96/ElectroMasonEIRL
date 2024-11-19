@@ -67,6 +67,7 @@
         <thead>
             <tr>
                 <th>Cantidad</th>
+                <th>Número de Jornadas</th>
                 <th>Descripción</th>
                 <th>Valor Unitario</th>
                 <th>Subtotal</th>
@@ -76,6 +77,7 @@
             @foreach ($mano_obra as $obra)
                 <tr>
                     <td>{{ $obra['cantidad'] }}</td>
+                    <td>{{ $obra['numeroJornadas'] }}</td>
                     <td>{{ $obra['nombre'] }}</td>
                     <td class="text-right">{{ number_format($obra['valor'], 2) }}</td>
                     <td class="text-right">{{ number_format($obra['subtotal'], 2) }}</td>
