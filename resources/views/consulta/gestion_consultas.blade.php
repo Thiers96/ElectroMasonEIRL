@@ -1,6 +1,7 @@
 <x-app-layout>
     <x-slot name="title">Gestión Consultas</x-slot>
     <header class="bg-primary masthead">
+
         <!-- Modal de confirmación para eliminar -->
         <div class="modal fade" role="dialog" tabindex="-1" id="modal-1">
             <div class="modal-dialog" role="document">
@@ -31,34 +32,34 @@
 
         <!-- Encabezado de la página -->
         <div class="container">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Historial de Consultas</h1>
-        </div>
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Historial de Consultas</h1>
 
-        <!-- Barra de búsqueda y botones de acción -->
-        <div class="container">
-            <div class="row" style="background: rgba(255,255,255,0.46);border-radius: 5px;">
-                <div class="col">
-                    <input class="border rounded" type="search" placeholder="Nombre de la consulta"
-                        style="margin-left: 16px;">
-                    <button class="btn btn-primary" type="button"
-                        style="background: #3e8ce4;margin-left: 19px;">Buscar</button>
-                </div>
-                <div class="col text-end">
-                    <a class="btn btn-primary" role="button" style="margin-right: 36px;background: rgb(62,140,228);"
-                        href="{{ route('consultas.create') }}">Crear Nueva Consulta</a>
-                    <button class="btn btn-danger" type="button" data-bs-target="#modal-1" data-bs-toggle="modal"
-                        style="margin-right: 21px;">Eliminar</button>
+
+            <!-- Barra de búsqueda y botones de acción -->
+            <div class="container">
+                <div class="row" style="background: rgba(255,255,255,0.46);border-radius: 5px;">
+                    <div class="col">
+                        <input class="border rounded" type="search" placeholder="Nombre de la consulta"
+                            style="margin-left: 16px;">
+                        <button class="btn btn-primary" type="button"
+                            style="background: #3e8ce4;margin-left: 19px;">Buscar</button>
+                    </div>
+                    <div class="col text-end">
+                        <a class="btn btn-primary" role="button"
+                            style="margin-right: 36px;background: rgb(62,140,228);"
+                            href="{{ route('consultas.create') }}">Crear Nueva Consulta</a>
+                        <button class="btn btn-danger" type="button" data-bs-target="#modal-1" data-bs-toggle="modal"
+                            style="margin-right: 21px;">Eliminar</button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Tabla de consultas -->
-        <div class="container" style="margin-top: 12px;">
-            <div class="table-responsive text-center border rounded border-4 border-dark" style="background: #ffffff;">
+            <!-- Tabla de consultas -->
+            <div class="table-responsive text-center border rounded mt-2" style="background: #ffffff;">
                 <form id="delete-form" method="POST" action="{{ route('consulta.eliminar') }}">
                     @csrf
                     <table class="table table-striped-columns table-bordered">
-                        <thead class="border rounded border-2 border-dark">
+                        <thead>
                             <tr>
                                 <th>Nombre Consulta</th>
                                 <th>Detalle</th>
@@ -67,7 +68,7 @@
                                 <th>Estado Consulta</th>
                             </tr>
                         </thead>
-                        <tbody class="border rounded border-2 border-dark">
+                        <tbody>
                             @foreach ($consultas as $consulta)
                                 <tr>
                                     <td>{{ $consulta->nombre_consulta }}</td>
@@ -100,7 +101,6 @@
                 </form>
             </div>
         </div>
-
     </header>
 
     <!-- Script para enviar el formulario de eliminación -->

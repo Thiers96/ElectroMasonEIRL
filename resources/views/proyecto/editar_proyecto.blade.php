@@ -4,7 +4,8 @@
         <div class="container">
             <h1 class="text-center bg-white border rounded shadow-lg p-3">Proyecto</h1>
 
-            <form id="form-editar-proyecto" action="{{ route('proyectos.update', $proyecto->id) }}" method="POST">
+            <form id="form-editar-proyecto" action="{{ route('proyectos.update', $proyecto->id) }}" method="POST"
+                enctype="multipart/form-data" onsubmit="return handleFormSubmit(event);">
                 @csrf
                 @method('PUT')
                 <div class="table-responsive border rounded" style="background: #ffffff;">
@@ -80,6 +81,14 @@
                                         style="width: 100%; height: 150px;">{{ $proyecto->observaciones }}</textarea>
                                 </td>
                             </tr>
+                            <tr>
+                                <td colspan="6">
+                                    <label for="adjuntos" class="form-label"><strong>Archivos Adjuntos</strong></label>
+                                    <input type="file" name="adjuntos[]" id="adjuntos" class="form-control"
+                                        multiple>
+                                    <small class="text-muted">Puede adjuntar múltiples archivos.</small>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -91,32 +100,144 @@
                         @if (
                             $proyecto->cotizacion &&
                                 $proyecto->cotizacion->adjunto &&
-                                pathinfo($proyecto->cotizacion->adjunto, PATHINFO_EXTENSION) == 'pdf')
+                                Storage::disk('public')->exists($proyecto->cotizacion->adjunto))
                             @php
-                                // Obtener la URL del archivo almacenado
-                                $urlAdjunto = Storage::disk('public')->exists($proyecto->cotizacion->adjunto)
-                                    ? Storage::url($proyecto->cotizacion->adjunto)
-                                    : null;
+                                $urlAdjunto = Storage::url($proyecto->cotizacion->adjunto);
                             @endphp
-
-                            @if ($urlAdjunto)
-                                <iframe src="{{ $urlAdjunto }}" width="100%" height="400px"
-                                    class="mb-1 border rounded"></iframe>
-                                <div class="text-center">
-                                    <a href="{{ $urlAdjunto }}" target="_blank" class="btn btn-link"
-                                        style="color: rgb(0, 0, 0);">Abrir PDF en otra pestaña</a>
-                                </div>
-                            @else
-                                <p class="text-center">No se pudo cargar la cotización adjunta. Verifique si el archivo
-                                    está disponible.</p>
-                            @endif
+                            <iframe src="{{ $urlAdjunto }}" width="100%" height="400px"
+                                class="mb-1 border rounded"></iframe>
+                            <div class="text-center">
+                                <a href="{{ $urlAdjunto }}" target="_blank" class="btn btn-link"
+                                    style="color: rgb(0, 0, 0);">Abrir PDF en otra pestaña</a>
+                            </div>
                         @else
                             <p class="text-center">No hay cotización adjunta disponible para este proyecto.</p>
                         @endif
                     </div>
                 </div>
 
+                <!-- Vista Previa de los Archivos Adjuntos -->
+                <div class="container my-4">
+                    <div class="border rounded p-3" style="background: #ffffff;">
+                        <h5 class="text-center">Vista Previa de los Archivos Adjuntos</h5>
+                        @if ($proyecto->adjunto && count(json_decode($proyecto->adjunto)) > 0)
+                            <div class="row">
+                                @foreach (json_decode($proyecto->adjunto) as $index => $adjunto)
+                                    @if (Storage::disk('public')->exists($adjunto))
+                                        <div class="col-md-4 mb-3 position-relative">
+
+
+                                            @if (pathinfo($adjunto, PATHINFO_EXTENSION) == 'pdf')
+                                                <iframe src="{{ Storage::url($adjunto) }}" width="100%"
+                                                    height="200px" class="mb-1 border rounded"></iframe>
+                                                <div class="text-center">
+                                                    <a href="{{ Storage::url($adjunto) }}" target="_blank"
+                                                        class="btn btn-link" style="color: rgb(0, 0, 0);">Abrir PDF en
+                                                        otra pestaña</a>
+                                                </div>
+                                            @else
+                                                <img src="{{ Storage::url($adjunto) }}"
+                                                    class="img-fluid mb-1 border rounded" alt="Adjunto">
+                                                <div class="text-center">
+                                                    <a href="{{ Storage::url($adjunto) }}" target="_blank"
+                                                        class="btn btn-link" style="color: rgb(0, 0, 0);">Ver Imagen
+                                                        Completa</a>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="text-center">No hay archivos adjuntos disponibles para este proyecto.</p>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Botones de Cancelar y Guardar Cambios -->
+                <div class="d-flex justify-content-between mt-4">
+                    <!-- Botón Cancelar -->
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                        data-bs-target="#cancelModal">
+                        Cancelar
+                    </button>
+
+                    <!-- Botón Guardar Cambios -->
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal"
+                        data-bs-target="#saveModal" id="saveChangesButton">
+                        Guardar Cambios
+                    </button>
+                </div>
             </form>
+
+            <!-- Modal de Confirmación de Eliminación de Adjunto -->
+
+        </div>
+
+        <!-- Modal de Confirmación de Guardado -->
+        <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="saveModalLabel">Confirmar Guardado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        ¿Estás seguro de que deseas guardar los cambios realizados en el proyecto?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                        <button type="button" class="btn btn-success"
+                            onclick="document.getElementById('form-editar-proyecto').submit();">Sí, Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Confirmación de Cancelación -->
+        <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancelModalLabel">Confirmar Cancelación</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        ¿Estás seguro de que deseas cancelar la edición del proyecto? Los cambios no guardados se
+                        perderán.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                        <a href="{{ route('gestion_proyectos') }}" class="btn btn-danger">Sí, Cancelar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
         </div>
     </header>
+    <script>
+        function handleFormSubmit(event) {
+            // Evita el envío del formulario si hay un modal de confirmación activo
+            if (event.submitter && event.submitter.getAttribute('data-bs-toggle') === 'modal') {
+                event.preventDefault();
+            }
+        }
+
+
+
+        ).then(response => {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert('Error al eliminar el archivo adjunto.');
+            }
+        }).catch(error => {
+            alert('Hubo un problema con la solicitud: ' + error.message);
+        });
+        }
+        }
+    </script>
 </x-app-layout>

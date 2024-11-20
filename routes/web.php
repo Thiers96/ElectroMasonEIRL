@@ -77,8 +77,9 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':1'])->group(fun
     Route::post('/proyectos/store', [ProyectoController::class, 'store'])->name('proyectos.store');
     Route::get('/proyectos/{id}/estado', [ProyectoController::class, 'cambiarEstado'])->name('proyecto.estado');
     Route::get('/proyectos/{id}/edit', [ProyectoController::class, 'edit'])->name('proyectos.edit');
-    Route::post('/proyectos/{id}/update', [ProyectoController::class, 'update'])->name('proyectos.update');
+    Route::put('/proyectos/{id}/update', [ProyectoController::class, 'update'])->name('proyectos.update');
     Route::post('/proyectos/eliminar', [ProyectoController::class, 'eliminar'])->name('proyectos.eliminar');
+    Route::delete('/proyectos/{proyecto}/adjuntos/{index}', [ProyectoController::class, 'removeAdjunto'])->name('proyectos.remove_adjunto');
 });
 
 // Agregamos un middleware que verifica si el usuario tiene el rol de cliente
@@ -96,6 +97,7 @@ Route::middleware(['auth', 'verified', RoleMiddleware::class . ':2'])->group(fun
 
     // proyectos
     Route::get('/gestion_proyectos_user', [ProyectoController::class, 'index'])->name('gestion_proyectos_user');
+    Route::get('/proyecto/{id}/ver', [ProyectoController::class, 'showCliente'])->name('proyectos.ver_cliente');
     Route::get('/proyecto/{id}', [ProyectoController::class, 'show'])->name('proyectos.show_user');
 });
 

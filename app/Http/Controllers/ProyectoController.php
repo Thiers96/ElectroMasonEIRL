@@ -152,25 +152,55 @@ class ProyectoController extends Controller
     public function update(Request $request, $id)
     {
         // Validar los datos ingresados por el usuario
-        $request->validate([
+        $validatedData = $request->validate([
             'nombre_proyecto' => 'required|string|max:255',
             'detalle' => 'required|string',
             'fecha_ini' => 'required|date',
             'fecha_fin' => 'required|date|after_or_equal:fecha_ini',
             'cliente_id' => 'required|exists:users,id',
             'ciudad_id' => 'required|exists:ciudad,id',
+            'fase_id' => 'required|exists:fase,id',
+            'observaciones' => 'nullable|string',
+            'adjuntos.*' => 'file|mimes:jpg,jpeg,png,pdf|max:2048', // Validación de archivos
         ]);
 
         // Encontrar el proyecto y actualizar los datos
         $proyecto = Proyecto::findOrFail($id);
-        $proyecto->nombre_proyecto = $request->input('nombre_proyecto');
-        $proyecto->detalle = $request->input('detalle');
-        $proyecto->fecha_ini = $request->input('fecha_ini');
-        $proyecto->fecha_fin = $request->input('fecha_fin');
-        $proyecto->user_id = $request->input('cliente_id');
-        $proyecto->ciudad_id = $request->input('ciudad_id');
+        $proyecto->update($validatedData);
+
+        // Guardar los archivos adjuntos
+        $archivosAdjuntos = $proyecto->adjunto ? json_decode($proyecto->adjunto, true) : [];
+
+        if ($request->hasFile('adjuntos')) {
+            foreach ($request->file('adjuntos') as $file) {
+                $path = $file->store('proyectos/adjuntos', 'public');
+                $archivosAdjuntos[] = $path;
+            }
+        }
+
+        // Actualizar el campo 'adjunto' en el proyecto
+        $proyecto->adjunto = json_encode($archivosAdjuntos);
         $proyecto->save();
 
         return redirect()->route('gestion_proyectos')->with('success', 'Proyecto actualizado exitosamente.');
+    }
+    // Método para mostrar la vista del proyecto al cliente
+    public function showCliente($id)
+    {
+        // Obtener el proyecto especificado por ID
+        $proyecto = Proyecto::findOrFail($id);
+
+        // Obtener los datos relacionados (clientes, ciudades, fases)
+        $clientes = \App\Models\User::all();
+        $ciudades = \App\Models\Ciudad::all();
+        $fases = \App\Models\Fase::all();
+
+        // Retornar la vista 'ver_proyecto_cliente' con los datos del proyecto
+        return view('proyecto.ver_proyecto_cliente', [
+            'proyecto' => $proyecto,
+            'clientes' => $clientes,
+            'ciudades' => $ciudades,
+            'fases' => $fases,
+        ]);
     }
 }
