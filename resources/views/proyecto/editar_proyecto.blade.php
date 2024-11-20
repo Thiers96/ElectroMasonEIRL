@@ -76,9 +76,14 @@
                                         style="width: 100%; height: 150px;" required>{{ $proyecto->detalle }}</textarea>
                                 </td>
                                 <td colspan="3">
-                                    <label for="observaciones" class="form-label"><strong>Observaciones</strong></label>
-                                    <textarea name="observaciones" id="observaciones" placeholder="Ingrese observaciones" class="form-control"
-                                        style="width: 100%; height: 150px;">{{ $proyecto->observaciones }}</textarea>
+                                    <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal"
+                                        data-bs-target="#addObservationModal">Agregar Observación</button>
+                                    <textarea name="nueva_observacion" id="nueva_observacion" placeholder="Ingrese una nueva observación"
+                                        class="form-control" style="width: 100%; height: 70px;"></textarea>
+                                    <label for="observaciones_existentes" class="form-label mt-3"><strong>Observaciones
+                                            Existentes</strong></label>
+                                    <textarea name="observaciones" id="observaciones_existentes" class="form-control" style="width: 100%; height: 150px;"
+                                        readonly>{{ $proyecto->observaciones }}</textarea>
                                 </td>
                             </tr>
                             <tr>
@@ -91,7 +96,23 @@
                             </tr>
                         </tbody>
                     </table>
+                    <!-- Botones de Cancelar y Guardar Cambios -->
+                    <div class="d-flex justify-content-between m-4">
+                        <!-- Botón Cancelar -->
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#cancelModal">
+                            Cancelar
+                        </button>
+
+                        <!-- Botón Guardar Cambios -->
+                        <button type="button" class="btn btn-success" data-bs-toggle="modal"
+                            data-bs-target="#saveModal" id="saveChangesButton">
+                            Guardar Cambios
+                        </button>
+                    </div>
                 </div>
+
+
 
                 <!-- Vista Previa del PDF adjunto de la cotización -->
                 <div class="container my-4">
@@ -154,68 +175,75 @@
                     </div>
                 </div>
 
-                <!-- Botones de Cancelar y Guardar Cambios -->
-                <div class="d-flex justify-content-between mt-4">
-                    <!-- Botón Cancelar -->
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal"
-                        data-bs-target="#cancelModal">
-                        Cancelar
-                    </button>
 
-                    <!-- Botón Guardar Cambios -->
-                    <button type="button" class="btn btn-success" data-bs-toggle="modal"
-                        data-bs-target="#saveModal" id="saveChangesButton">
-                        Guardar Cambios
-                    </button>
-                </div>
             </form>
 
-            <!-- Modal de Confirmación de Eliminación de Adjunto -->
-
-        </div>
-
-        <!-- Modal de Confirmación de Guardado -->
-        <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="saveModalLabel">Confirmar Guardado</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        ¿Estás seguro de que deseas guardar los cambios realizados en el proyecto?
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
-                        <button type="button" class="btn btn-success"
-                            onclick="document.getElementById('form-editar-proyecto').submit();">Sí, Guardar</button>
+            <!-- Modal de Confirmación de Agregar Observación -->
+            <div class="modal fade" id="addObservationModal" tabindex="-1"
+                aria-labelledby="addObservationModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="addObservationModalLabel">Confirmar Agregar Observación</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            ¿Estás seguro de que deseas agregar esta nueva observación?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmAgregarObservacion()">Sí,
+                                Agregar</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Modal de Confirmación de Cancelación -->
-        <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="cancelModalLabel">Confirmar Cancelación</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        ¿Estás seguro de que deseas cancelar la edición del proyecto? Los cambios no guardados se
-                        perderán.
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
-                        <a href="{{ route('gestion_proyectos') }}" class="btn btn-danger">Sí, Cancelar</a>
+            <!-- Modal de Confirmación de Guardado -->
+            <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="saveModalLabel">Confirmar Guardado</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            ¿Estás seguro de que deseas guardar los cambios realizados en el proyecto?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                            <button type="button" class="btn btn-success"
+                                onclick="document.getElementById('form-editar-proyecto').submit();">Sí,
+                                Guardar</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Modal de Confirmación de Cancelación -->
+            <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="cancelModalLabel">Confirmar Cancelación</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            ¿Estás seguro de que deseas cancelar la edición del proyecto? Los cambios no guardados se
+                            perderán.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                            <a href="{{ route('gestion_proyectos') }}" class="btn btn-danger">Sí, Cancelar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
     <script>
@@ -226,18 +254,24 @@
             }
         }
 
-
-
-        ).then(response => {
-            if (response.ok) {
-                window.location.reload();
-            } else {
-                alert('Error al eliminar el archivo adjunto.');
-            }
-        }).catch(error => {
-            alert('Hubo un problema con la solicitud: ' + error.message);
-        });
+        function agregarObservacion() {
+            // Mostrar modal de confirmación
+            var addObservationModal = new bootstrap.Modal(document.getElementById('addObservationModal'));
+            addObservationModal.show();
         }
+
+        function confirmAgregarObservacion() {
+            const nuevaObservacion = document.getElementById('nueva_observacion').value.trim();
+            const observacionesExistentes = document.getElementById('observaciones_existentes');
+
+            if (nuevaObservacion) {
+                observacionesExistentes.value += (observacionesExistentes.value ? '\n' : '') + nuevaObservacion;
+                document.getElementById('nueva_observacion').value = '';
+            }
+
+            // Cerrar modal de confirmación
+            var addObservationModal = bootstrap.Modal.getInstance(document.getElementById('addObservationModal'));
+            addObservationModal.hide();
         }
     </script>
 </x-app-layout>

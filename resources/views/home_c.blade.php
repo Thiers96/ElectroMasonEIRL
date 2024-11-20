@@ -30,25 +30,27 @@
         <div class="container">
             <div class="row">
                 <div class="col">
-                    <div class="card border-dark border rounded border-5">
+                    <div class="card border rounded">
                         <div class="card-body">
                             <h4 class="text-center card-title"><strong>Gestión de Proyectos</strong></h4>
-                            <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit...
+                            <p class="text-center card-text">Revisa el historial de los proyectos que has solicitado y
+                                su progreso detallado.
                             </p>
                             <div class="d-flex justify-content-center">
-                                <a class="btn btn-primary" role="button" href="{{ route('gestion_proyectos_user')}}">Proyectos</a>
+                                <a class="btn btn-primary" role="button"
+                                    href="{{ route('gestion_proyectos_user') }}">Proyectos</a>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col">
-                    <div class="card border-dark border rounded border-5">
+                    <div class="card border rounded">
                         <div class="card-body">
                             <h4 class="text-center card-title"><strong>Gestión de Usuario</strong></h4>
-                            <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit...
+                            <p class="text-center card-text">Administra tus datos, cambia tu contraseña.
                             </p>
                             <div class="d-flex justify-content-center">
-                                <a class="btn btn-primary" role="button" href="{{ route('profile.edit')}}">Usuario</a>
+                                <a class="btn btn-primary" role="button" href="{{ route('profile.edit') }}">Usuario</a>
                             </div>
                         </div>
                     </div>
@@ -60,12 +62,10 @@
             <div class="row">
                 <div class="col-2"></div>
                 <div class="col">
-                    <div class="card border-dark border rounded border-5">
+                    <div class="card border rounded">
                         <div class="card-body">
                             <h4 class="text-center card-title"><strong>Gestión de Consultas</strong><br></h4>
-                            <p class="text-center card-text">Nullam id dolor id nibh ultricies vehicula ut id elit. Cras
-                                justo odio, dapibus ac facilisis in, egestas eget quam. Donec id elit non mi porta
-                                gravida at eget metus.</p>
+                            <p class="text-center card-text">Consulta el estado de tus solicitudes y obtén respuestas a tus dudas.</p>
                             <div class="d-flex justify-content-center"><a class="btn btn-primary" role="button"
                                     href="{{ route('gestion_consultas_user') }}">Consultas</a></div>
                         </div>
