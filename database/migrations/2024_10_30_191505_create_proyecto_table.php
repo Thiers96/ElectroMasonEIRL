@@ -89,6 +89,7 @@ return new class extends Migration
             $table->text('detalle');
             $table->date('fecha_ini');
             $table->date('fecha_fin');
+            $table->json('adjunto')->nullable();
             $table->text('observaciones');
             //Llaves foraneas
             $table->unsignedBigInteger('user_id');
