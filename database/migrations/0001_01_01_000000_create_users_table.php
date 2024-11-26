@@ -11,18 +11,21 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Crear tabla 'rol'
         Schema::create('rol', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
             $table->timestamps();
         });
 
+        // Crear tabla 'ciudad'
         Schema::create('ciudad', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
             $table->timestamps();
         });
-        
+
+        // Crear tabla 'users'
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -30,22 +33,29 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
-            //Llaves foraneas
+
+            // Nuevos campos
+            $table->string('rut')->unique(); // Campo RUT único
+            $table->string('empresa')->nullable(); // Campo Empresa opcional
+
+            // Llaves foráneas
             $table->unsignedBigInteger('rol_id');
             $table->unsignedBigInteger('ciudad_id');
             $table->timestamps();
-            //Referencias llaves foraneas
+
+            // Referencias de llaves foráneas
             $table->foreign('rol_id')->references('id')->on('rol')->onDelete('cascade');
             $table->foreign('ciudad_id')->references('id')->on('ciudad')->onDelete('cascade');
         });
 
-
+        // Crear tabla 'password_reset_tokens'
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });
 
+        // Crear tabla 'sessions'
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->foreignId('user_id')->nullable()->index();
@@ -61,8 +71,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('ciudad');
+        Schema::dropIfExists('rol');
     }
 };

@@ -34,15 +34,16 @@
         <div class="container">
             <h1 class="text-center bg-white border rounded shadow-lg p-3">Historial de Consultas</h1>
 
-
             <!-- Barra de búsqueda y botones de acción -->
             <div class="container">
-                <div class="row" style="background: rgba(255,255,255,0.46);border-radius: 5px;">
+                <div class="row pt-2 pb-2" style="background: rgba(255,255,255,0.46);border-radius: 5px;">
                     <div class="col">
-                        <input class="border rounded" type="search" placeholder="Nombre de la consulta"
-                            style="margin-left: 16px;">
-                        <button class="btn btn-primary" type="button"
-                            style="background: #3e8ce4;margin-left: 19px;">Buscar</button>
+                        <form method="GET" action="{{ route('gestion_consultas_user') }}" class="d-flex">
+                            <input class="border rounded" type="search" name="search"
+                                placeholder="Nombre de la consulta" style="margin-left: 16px;">
+                            <button class="btn btn-primary" type="submit"
+                                style="background: #3e8ce4;margin-left: 19px;">Buscar</button>
+                        </form>
                     </div>
                     <div class="col text-end">
                         <a class="btn btn-primary" role="button"
@@ -61,9 +62,9 @@
                     <table class="table table-striped-columns table-bordered">
                         <thead>
                             <tr>
-                                <th>Nombre Consulta</th>
-                                <th>Detalle</th>
-                                <th>Fecha</th>
+                                <th style="width: 20%;">Nombre Consulta</th>
+                                <th style="width: 20%;">Detalle</th>
+                                <th style="width: 20%;">Fecha</th>
                                 <th>Selecciona</th>
                                 <th>Estado Consulta</th>
                             </tr>
@@ -72,7 +73,8 @@
                             @foreach ($consultas as $consulta)
                                 <tr>
                                     <td>{{ $consulta->nombre_consulta }}</td>
-                                    <td>{{ $consulta->detalle }}</td>
+                                    <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        {{ $consulta->detalle }}</td>
                                     <td>{{ $consulta->fecha }}</td>
                                     <td class="d-flex justify-content-center" style="padding-top: 16px;">
                                         <input type="checkbox" name="ids[]" value="{{ $consulta->id }}">

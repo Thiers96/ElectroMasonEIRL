@@ -12,14 +12,14 @@
                     <table class="table table-striped-columns table-bordered">
                         <thead>
                             <tr>
-                                <th style="width: 50%;">Nombre&nbsp;<strong>Consulta</strong></th>
+                                <th style="width: 50%;">Asunto&nbsp;<strong>Consulta</strong></th>
                                 <th style="width: 50%;">Adjuntar Archivos</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td>
-                                    <input type="text" name="nombre_consulta" placeholder="Ingrese nombre"
+                                    <input type="text" name="nombre_consulta" placeholder="Ingrese el asunto de la cunsulta"
                                         class="form-control" required>
                                 </td>
                                 <td>

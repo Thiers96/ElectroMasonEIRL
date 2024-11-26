@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
+use App\Rules\ValidRut;
+
 
 class RegisteredUserController extends Controller
 {
@@ -30,24 +32,29 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'ciudad_id' => ['required', 'exists:ciudad,id'],
+            'rut' => ['required', 'string', 'max:255', 'unique:users,rut', new ValidRut()],
+            'empresa' => ['nullable', 'string', 'max:255'],
+            // Otros campos...
         ]);
 
-        $fullName = $request->name . ' ' . $request->apellido;
+        // Obtener solo la parte numérica del RUT
+        $numero = (int) preg_replace('/[^0-9]/', '', $request->rut);
 
+        // Diferenciar entre persona y empresa
+        $isEmpresa = $numero >= 50000000;
+
+        // Crear el usuario con los datos validados
         $user = User::create([
-            'name' => $fullName,
+            'name' => $request->name . ' ' . $request->apellido,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'rol_id' => 2, // Asignar directamente el rol de cliente
             'ciudad_id' => $request->ciudad_id,
+            'rut' => $request->rut,
+            'empresa' => $isEmpresa ? ($request->empresa ?? 'Empresa genérica') : null,
+            'rol_id' => 2, 
         ]);
 
         event(new Registered($user));
-
         Auth::login($user);
 
         return redirect(route('login'));

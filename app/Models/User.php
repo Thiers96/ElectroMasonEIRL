@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'rut',
+        'empresa',
         'rol_id',
         'ciudad_id',
     ];
@@ -34,6 +36,12 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+    
+    public static function isEmpresaRut($rut)
+    {
+        $numero = (int) preg_replace('/[^0-9]/', '', $rut);
+        return $numero >= 50000000;
+    }
 
     /**
      * Get the attributes that should be cast.

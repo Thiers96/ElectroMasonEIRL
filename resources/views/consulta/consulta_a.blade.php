@@ -2,7 +2,7 @@
     <x-slot name="title">Consultas</x-slot>
     <header class="bg-primary masthead">
         <div class="container mt-5">
-            <h1 class="text-center bg-white border rounded border-4 border-dark shadow-lg">Consultas</h1>
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Consultas</h1>
 
             <div class="table-responsive border rounded" style="background: #ffffff; margin-bottom: 16px;">
                 <table class="table table-striped-columns table-bordered">
