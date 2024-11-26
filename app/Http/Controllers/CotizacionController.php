@@ -31,9 +31,11 @@ class CotizacionController extends Controller
 
     public function create()
     {
+        $clientes = User::where('rol_id', 2)->get(); // Obteniendo usuarios con rol 2
         $materiales = Materiales::all();
         $manoObras = Mano_Obra::all();
-        return view('cotizacion.crear_cotizacion', compact('materiales', 'manoObras'));
+
+        return view('cotizacion.crear_cotizacion', compact('clientes', 'materiales', 'manoObras'));
     }
 
     public function show($id)

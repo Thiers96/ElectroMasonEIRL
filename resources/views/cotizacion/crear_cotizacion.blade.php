@@ -131,14 +131,6 @@
                                 row.querySelector('.subtotal-oficio').value = subtotal > 0 ? subtotal.toFixed(2) : "0.00";
                             }
                         </script>
-
-
-
-
-
-
-
-
                     </div>
 
                     <!-- Pie del modal con botones de acción -->
@@ -159,8 +151,6 @@
                 </div>
             </div>
         </div>
-
-
 
         <!-- Formulario para crear cotización -->
         <div class="container">
@@ -186,8 +176,36 @@
                                     id="nombreCotizacion" required>
                             </td>
                             <td>
-                                <input type="text" class="form-control" placeholder="Nombre y apellido cliente"
-                                    id="nombreCliente" required>
+                                <select class="form-select" id="nombreClienteSelect"
+                                    onchange="actualizarNombreCliente()">
+                                    <option value="" selected>Seleccione Cliente</option>
+                                    <optgroup label="Usuarios">
+                                        @isset($clientes)
+                                            @foreach ($clientes as $cliente)
+                                                @if (!$cliente->empresa)
+                                                    <option value="{{ $cliente->id }}" data-empresa=""
+                                                        data-nombre="{{ $cliente->name }}">
+                                                        {{ $cliente->name }}
+                                                    </option>
+                                                @endif
+                                            @endforeach
+                                        @endisset
+                                    </optgroup>
+                                    <optgroup label="Empresas">
+                                        @isset($clientes)
+                                            @foreach ($clientes as $cliente)
+                                                @if ($cliente->empresa)
+                                                    <option value="{{ $cliente->id }}"
+                                                        data-empresa="{{ $cliente->empresa }}"
+                                                        data-nombre="{{ $cliente->name }}">
+                                                        {{ $cliente->empresa }}
+                                                    </option>
+                                                @endif
+                                            @endforeach
+                                        @endisset
+                                    </optgroup>
+                                </select>
+                                <input type="hidden" id="nombreCliente" name="nombreCliente">
                             </td>
                             <td>
                                 <input type="date" class="form-control" id="fechaCotizacion" required>
@@ -233,6 +251,15 @@
 
         <!-- Script para manejar el envío y actualización de datos -->
         <script>
+            // Actualizar el nombre del cliente al seleccionar del desplegable
+            function actualizarNombreCliente() {
+                const selectElement = document.getElementById('nombreClienteSelect');
+                const selectedOption = selectElement.options[selectElement.selectedIndex];
+                const empresa = selectedOption.getAttribute('data-empresa');
+                const nombre = selectedOption.getAttribute('data-nombre');
+                document.getElementById('nombreCliente').value = empresa ? empresa : nombre;
+            }
+
             // Tablas Modal y Envío de datos a servidor
 
             function cargarDatosMaterial(selectElement) {
@@ -386,7 +413,7 @@
                 const data = {
                     nombre_cotizacion: document.querySelector('input[placeholder="Ingrese nombre"]').value,
                     detalle: document.querySelector('textarea[placeholder="Ingrese los detalles"]').value,
-                    cliente: document.querySelector('input[placeholder="Nombre y apellido cliente"]').value,
+                    cliente: document.getElementById('nombreCliente').value,
                     fecha: document.querySelector('input[type="date"]').value,
                     materiales: materiales,
                     mano_obra: manoObra

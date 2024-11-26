@@ -7,6 +7,8 @@ use App\Models\Consulta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Cotizacion;
+
 
 class RespuestaController extends Controller
 {
@@ -16,6 +18,7 @@ class RespuestaController extends Controller
             'nombre_respuesta' => 'required|string|max:255',
             'detalle' => 'required|string',
             'fecha' => 'required|date',
+            'cotizacion_id' => 'nullable|exists:cotizacion,id',
         ]);
 
         $consulta = Consulta::findOrFail($consultaId);
@@ -29,6 +32,7 @@ class RespuestaController extends Controller
             }
         }
 
+        // Crear la respuesta
         Respuesta::create([
             'nombre_respuesta' => $request->input('nombre_respuesta'),
             'detalle' => $request->input('detalle'),
@@ -38,6 +42,13 @@ class RespuestaController extends Controller
             'consulta_id' => $consulta->id,
             'cotizacion_id' => $request->input('cotizacion_id'),
         ]);
+
+        // Asignar el `user_id` a la cotización si se seleccionó una
+        if ($request->filled('cotizacion_id')) {
+            $cotizacion = Cotizacion::findOrFail($request->input('cotizacion_id'));
+            $cotizacion->user_id = $consulta->user_id;
+            $cotizacion->save();
+        }
 
         return redirect()->route('gestion_consultas_a', $consultaId)->with('success', 'Respuesta creada exitosamente.');
     }
