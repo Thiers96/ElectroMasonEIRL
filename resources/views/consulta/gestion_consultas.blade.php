@@ -6,11 +6,11 @@
         <div class="modal fade" role="dialog" tabindex="-1" id="modal-1">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <div class="modal-header">
+                    <div class="modal-header text-center">
                         <h4 class="modal-title">Atención</h4>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body d-lg-flex justify-content-lg-center">
+                    <div class="modal-body d-lg-flex justify-content-lg-center align-items-lg-center text-center">
                         <p>¿Desea eliminar las consultas seleccionadas?</p>
                     </div>
                     <div class="modal-footer">
@@ -36,16 +36,18 @@
 
             <!-- Barra de búsqueda y botones de acción -->
             <div class="container">
-                <div class="row pt-2 pb-2" style="background: rgba(255,255,255,0.46);border-radius: 5px;">
+                <div class="row pt-2 pb-2 d-flex align-items-center text-center"
+                    style="background: rgba(255,255,255,0.46);border-radius: 5px;">
                     <div class="col">
-                        <form method="GET" action="{{ route('gestion_consultas_user') }}" class="d-flex">
+                        <form method="GET" action="{{ route('gestion_consultas_user') }}"
+                            class="d-flex align-items-center justify-content-center">
                             <input class="border rounded" type="search" name="search"
                                 placeholder="Nombre de la consulta" style="margin-left: 16px;">
                             <button class="btn btn-primary" type="submit"
                                 style="background: #3e8ce4;margin-left: 19px;">Buscar</button>
                         </form>
                     </div>
-                    <div class="col text-end">
+                    <div class="col text-end d-flex align-items-center justify-content">
                         <a class="btn btn-primary" role="button"
                             style="margin-right: 36px;background: rgb(62,140,228);"
                             href="{{ route('consultas.create') }}">Crear Nueva Consulta</a>
@@ -61,27 +63,27 @@
                     @csrf
                     <table class="table table-striped-columns table-bordered">
                         <thead>
-                            <tr>
-                                <th style="width: 20%;">Nombre Consulta</th>
-                                <th style="width: 20%;">Detalle</th>
-                                <th style="width: 20%;">Fecha</th>
-                                <th>Selecciona</th>
-                                <th>Estado Consulta</th>
+                            <tr class="text-center align-middle">
+                                <th style="width: 15%;">Nombre Consulta</th>
+                                <th style="width: 35%;">Detalle</th>
+                                <th style="width: 10%;">Fecha</th>
+                                <th style="width: 5%;">Selecciona</th>
+                                <th style="width: 10%;">Estado Consulta</th> 
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($consultas as $consulta)
-                                <tr>
+                                <tr class="text-center align-middle">
                                     <td>{{ $consulta->nombre_consulta }}</td>
-                                    <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        {{ $consulta->detalle }}</td>
-                                    <td>{{ $consulta->fecha }}</td>
-                                    <td class="d-flex justify-content-center" style="padding-top: 16px;">
-                                        <input type="checkbox" name="ids[]" value="{{ $consulta->id }}">
+                                    <td
+                                        style="white-space: normal; overflow-y: auto; max-height: 6em; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; line-height: 1.5em; overflow-wrap: anywhere;">
+                                        {{ $consulta->detalle }}
                                     </td>
-                                    <td class="align-items-center align-content-center">
+                                    <td>{{ $consulta->fecha }}</td>
+                                    <td><input type="checkbox" name="ids[]" value="{{ $consulta->id }}"></td>
+                                    <td class="d-flex flex-column justify-content-center align-items-center">
                                         @if ($consulta->respuestas->isEmpty())
-                                            <button class="btn btn-secondary" type="button" disabled>Sin
+                                            <button class="btn btn-secondary mb-2" type="button" disabled>Sin
                                                 Respuesta</button>
                                         @else
                                             @php
@@ -89,10 +91,10 @@
                                             @endphp
                                             @if ($respuesta->visto ?? false)
                                                 <a href="{{ route('respuesta.show', ['id' => $respuesta->id]) }}"
-                                                    class="btn btn-success">Visto</a>
+                                                    class="btn btn-success mb-2">Visto</a>
                                             @else
                                                 <a href="{{ route('respuesta.show', ['id' => $respuesta->id]) }}"
-                                                    class="btn btn-warning">Pendiente</a>
+                                                    class="btn btn-warning mb-2">Pendiente</a>
                                             @endif
                                         @endif
                                     </td>
