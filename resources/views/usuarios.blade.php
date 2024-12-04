@@ -3,7 +3,7 @@
 
     <header class="bg-primary masthead">
         <div class="container">
-            <h1 class="text-center bg-white border rounded shadow-lg">Gestión de Usuarios Registrados</h1>
+            <h1 class="text-center bg-white border rounded shadow-lg p-2">Gestión de Usuarios Registrados</h1>
         </div>
 
         <!-- Barra de búsqueda y botones -->
@@ -11,8 +11,8 @@
             <div class="row" style="background: rgba(255,255,255,0.46); border-radius: 12px;">
                 <div class="col">
                     <form method="GET" action="{{ route('gestion_usuarios') }}">
-                        <input class="border rounded" type="search" name="search"
-                            placeholder="Nombre del Usuario" value="{{ request('search') }}" style="width: 200px;">
+                        <input class="border rounded" type="search" name="search" placeholder="Nombre del Usuario"
+                            value="{{ request('search') }}" style="width: 200px;">
                         <button class="btn btn-primary" type="submit">Buscar</button>
                     </form>
                 </div>
@@ -59,7 +59,8 @@
                             <tr>
                                 <td>{{ $usuario->name }}</td>
                                 <td>{{ $usuario->email }}</td>
-                                <td>{{ $usuario->created_at->format('d/m/Y') }}</td>
+                                <td>{{ $usuario->created_at ? $usuario->created_at->format('d/m/Y') : 'Sin fecha' }}
+                                </td>
                                 <td><input type="checkbox" name="selected[]" value="{{ $usuario->id }}"></td>
                             </tr>
                         @empty
