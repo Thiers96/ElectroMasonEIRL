@@ -42,26 +42,6 @@
     </header>
 
     <!-- Footer -->
-    <footer class="text-center footer">
-        <div class="container">
-            <div class="row d-flex justify-content-center">
-                <div class="col-md-4 mb-5 mb-lg-0">
-                    <h4 class="text-uppercase mb-4">Ubicación</h4>
-                    <p>Trizano 25, Temuco<br>Región de la Araucanía</p>
-                </div>
-                <div class="col-md-4 mb-5 mb-lg-0">
-                    <h4 class="text-uppercase">Síguenos en nuestras redes Sociales</h4>
-                    <ul class="list-inline">
-                        <li class="list-inline-item"><a class="btn btn-outline-light text-center btn-social rounded-circle" role="button" href="#"><i class="fa fa-facebook fa-fw"></i></a></li>
-                        <li class="list-inline-item"><a class="btn btn-outline-light text-center btn-social rounded-circle" role="button" href="#"><i class="fa fa-instagram fa-fw"></i></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </footer>
-    <div class="text-center text-white copyright py-4">
-        <div class="container"><small>Copyright © ElectroMason EIRL 2024</small></div>
-    </div>
 
     <!-- Scripts -->
     <script src="{{ asset('js/bootstrap.min.js') }}"></script>

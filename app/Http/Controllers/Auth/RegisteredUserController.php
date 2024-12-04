@@ -55,8 +55,7 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
-        Auth::login($user);
 
-        return redirect(route('login'));
+        return redirect(route('login'))->with('status', 'Registro exitoso. Por favor, inicia sesión.');
     }
 }
