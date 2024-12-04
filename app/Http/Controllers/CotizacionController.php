@@ -127,7 +127,7 @@ class CotizacionController extends Controller
             'detalle' => 'required|string',
             'cliente' => 'required|string|max:255',
             'fecha' => 'required|date',
-            'archivo_pdf' => 'required|mimes:pdf|max:2048',
+            'archivo_pdf' => 'required|mimes:pdf|max:51200',
         ]);
 
         // Guardar el archivo PDF

@@ -161,7 +161,7 @@ class ProyectoController extends Controller
             'ciudad_id' => 'required|exists:ciudad,id',
             'fase_id' => 'required|exists:fase,id',
             'observaciones' => 'nullable|string',
-            'adjuntos.*' => 'file|mimes:jpg,jpeg,png,pdf|max:2048', // Validación de archivos
+            'adjuntos.*' => 'file|mimes:jpg,jpeg,png,pdf|max:51200', // Validación de archivos
         ]);
 
         // Encontrar el proyecto y actualizar los datos

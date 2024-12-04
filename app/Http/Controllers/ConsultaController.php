@@ -51,7 +51,7 @@ class ConsultaController extends Controller
         $request->validate([
             'detalle' => 'required|string',
             'nombre_consulta' => 'required|string|max:255',
-            'adjuntos.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
+            'adjuntos.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:51200',
         ]);
 
         // Crear una nueva consulta
