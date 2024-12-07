@@ -1,8 +1,10 @@
 <x-app-layout>
     <x-slot name="title">Inicio</x-slot>
 
-    <header class="bg-primary masthead d-flex flex-column">
-        <section class="d-flex align-items-center justify-content-center">
+    <header class="bg-primary masthead d-flex flex-column"
+        style="min-height: 100vh; overflow-x: hidden; margin: 0; padding: 0;">
+        <section class="d-flex align-items-center justify-content-center" style="margin-top: 50px;">
+            <!-- Espacio superior añadido -->
             <div class="container py-3">
                 <!-- Contenedor blanco para el carrusel y las tarjetas -->
                 <div class="border border-dark rounded bg-white p-3">
@@ -47,24 +49,30 @@
                         <div class="row g-2 justify-content-center">
                             <!-- Tarjeta de Gestión de Proyectos -->
                             <div class="col-md-5 d-flex align-items-stretch">
-                                <div class="card border rounded border-5 h-100 d-flex flex-column" style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                <div class="card border rounded border-5 h-100 d-flex flex-column"
+                                    style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
                                     <div class="card-body d-flex flex-column">
                                         <h4 class="text-center card-title"><strong>Gestión de Proyectos</strong></h4>
-                                        <p class="text-center card-text flex-grow-1">Revisa el historial de los proyectos que has solicitado y su progreso detallado.</p>
+                                        <p class="text-center card-text flex-grow-1">Revisa el historial de los
+                                            proyectos que has solicitado y su progreso detallado.</p>
                                         <div class="d-flex justify-content-center mt-auto">
-                                            <a class="btn btn-primary" role="button" href="{{ route('gestion_proyectos_user') }}">Proyectos</a>
+                                            <a class="btn btn-primary" role="button"
+                                                href="{{ route('gestion_proyectos_user') }}">Proyectos</a>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <!-- Tarjeta de Gestión de Consultas -->
                             <div class="col-md-5 d-flex align-items-stretch">
-                                <div class="card border rounded border-5 h-100 d-flex flex-column" style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                <div class="card border rounded border-5 h-100 d-flex flex-column"
+                                    style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
                                     <div class="card-body d-flex flex-column">
                                         <h4 class="text-center card-title"><strong>Gestión de Consultas</strong></h4>
-                                        <p class="text-center card-text flex-grow-1">Consulta el estado de tus solicitudes y obtén respuestas a tus dudas.</p>
+                                        <p class="text-center card-text flex-grow-1">Consulta el estado de tus
+                                            solicitudes y obtén respuestas a tus dudas.</p>
                                         <div class="d-flex justify-content-center mt-auto">
-                                            <a class="btn btn-primary" role="button" href="{{ route('gestion_consultas_user') }}">Consultas</a>
+                                            <a class="btn btn-primary" role="button"
+                                                href="{{ route('gestion_consultas_user') }}">Consultas</a>
                                         </div>
                                     </div>
                                 </div>
@@ -74,12 +82,15 @@
                         <!-- Fila inferior -->
                         <div class="row mt-3 justify-content-center">
                             <div class="col-md-5 d-flex justify-content-center">
-                                <div class="card border rounded border-5 h-100 d-flex flex-column" style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                <div class="card border rounded border-5 h-100 d-flex flex-column"
+                                    style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
                                     <div class="card-body d-flex flex-column">
                                         <h4 class="text-center card-title"><strong>Gestión de Usuario</strong></h4>
-                                        <p class="text-center card-text flex-grow-1">Administra tus datos, cambia tu contraseña.</p>
+                                        <p class="text-center card-text flex-grow-1">Administra tus datos, cambia tu
+                                            contraseña.</p>
                                         <div class="d-flex justify-content-center mt-auto">
-                                            <a class="btn btn-primary" role="button" href="{{ route('profile.edit') }}">Usuario</a>
+                                            <a class="btn btn-primary" role="button"
+                                                href="{{ route('profile.edit') }}">Usuario</a>
                                         </div>
                                     </div>
                                 </div>

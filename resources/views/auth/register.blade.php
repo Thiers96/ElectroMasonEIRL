@@ -1,14 +1,16 @@
 <x-guest-layout>
-    <header class="bg-primary masthead d-flex flex-column" style="min-height: 100vh;">
-        <section class="flex-grow-1 d-flex align-items-center justify-content-center">
+    <header class="bg-primary masthead d-flex flex-column"
+        style="min-height: 100vh; overflow-x: hidden; margin: 0; padding: 0;">
+        <section class="flex-grow-1 d-flex align-items-center justify-content-center" style="margin-top: 50px;">
+            <!-- Espacio aumentado -->
             <div class="container h-100">
                 <div class="row h-100 align-items-center justify-content-center">
-                    <!-- Contenedor blanco ampliado -->
+                    <!-- Contenedor blanco ajustado -->
                     <div class="col-10 h-100">
                         <div class="border border-dark rounded bg-white h-100 d-flex flex-column overflow-hidden"
-                            style="padding: 50px 20px;">
+                            style="padding: 20px; height: auto;"> <!-- Ajustado para permitir scroll -->
                             <!-- Título -->
-                            <div class="bg-light text-center border-bottom border-dark py-3">
+                            <div class="bg-light text-center border-bottom border-dark py-2">
                                 <h3 class="fs-1 text-dark m-0">
                                     Registro de Usuario
                                 </h3>
@@ -26,13 +28,13 @@
                                 <div class="col-md-6 col-xl-6 h-100 d-flex align-items-center justify-content-center">
                                     <div class="card border-0 w-100 h-100">
                                         <div
-                                            class="card-body d-flex flex-column align-items-center justify-content-around">
+                                            class="card-body d-flex flex-column align-items-center justify-content-between">
                                             <form method="POST" action="{{ route('register') }}"
                                                 class="text-center w-100">
                                                 @csrf
 
                                                 <!-- Nombre -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="name" class="form-label fw-bold">Nombre</label>
                                                     <input class="form-control" id="name" type="text"
                                                         name="name" placeholder="Tu nombre"
@@ -41,7 +43,7 @@
                                                 </div>
 
                                                 <!-- Apellido -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="apellido" class="form-label fw-bold">Apellido</label>
                                                     <input class="form-control" id="apellido" type="text"
                                                         name="apellido" placeholder="Tu apellido"
@@ -50,7 +52,7 @@
                                                 </div>
 
                                                 <!-- RUT -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="rut" class="form-label fw-bold">RUT</label>
                                                     <input class="form-control" id="rut" type="text"
                                                         name="rut" placeholder="Ejemplo: 12345678-9"
@@ -61,7 +63,7 @@
                                                 </div>
 
                                                 <!-- Empresa -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="empresa" class="form-label fw-bold">Empresa
                                                         (opcional)</label>
                                                     <input class="form-control" id="empresa" type="text"
@@ -71,7 +73,7 @@
                                                 </div>
 
                                                 <!-- Email -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="email" class="form-label fw-bold">Correo
                                                         Electrónico</label>
                                                     <input class="form-control" id="email" type="email"
@@ -81,7 +83,7 @@
                                                 </div>
 
                                                 <!-- Contraseña -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="password" class="form-label fw-bold">Contraseña</label>
                                                     <input class="form-control" id="password" type="password"
                                                         name="password" placeholder="********" required>
@@ -89,7 +91,7 @@
                                                 </div>
 
                                                 <!-- Confirmar Contraseña -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="password_confirmation"
                                                         class="form-label fw-bold">Confirmar Contraseña</label>
                                                     <input class="form-control" id="password_confirmation"
@@ -99,7 +101,7 @@
                                                 </div>
 
                                                 <!-- Selección de Ciudad -->
-                                                <div class="mb-3 text-start">
+                                                <div class="mb-2 text-start">
                                                     <label for="ciudad_id" class="form-label fw-bold">Ciudad</label>
                                                     <select id="ciudad_id" name="ciudad_id" class="form-select"
                                                         required>
@@ -114,8 +116,8 @@
                                                 </div>
 
                                                 <!-- Botón de Registro -->
-                                                <div class="mb-3">
-                                                    <button class="btn btn-primary d-block w-100 mb-3"
+                                                <div class="mb-2">
+                                                    <button class="btn btn-primary d-block w-100 mb-2"
                                                         type="submit">Registrarse</button>
                                                 </div>
 

@@ -1,8 +1,10 @@
 <x-app-layout>
     <x-slot name="title">Inicio</x-slot>
 
-    <header class="bg-primary masthead d-flex flex-column" style="min-height: 100vh;">
-        <section class="flex-grow-1 d-flex align-items-center justify-content-center">
+    <header class="bg-primary masthead d-flex flex-column"
+        style="min-height: 100vh; overflow-x: hidden; margin: 0; padding: 0;">
+        <section class="flex-grow-1 d-flex align-items-center justify-content-center" style="margin-top: 50px;">
+            <!-- Espacio superior añadido -->
             <div class="container h-100">
                 <!-- Contenedor blanco para el carrusel y las tarjetas -->
                 <div class="border border-dark rounded bg-white p-4">
@@ -45,6 +47,7 @@
                     <!-- Tarjetas con fondo diferenciado y separación pequeña -->
                     <div class="container mt-4">
                         <div class="row row-cols-1 row-cols-md-2 g-2">
+                            <!-- Primera tarjeta -->
                             <div class="col d-flex align-items-stretch">
                                 <div class="card border rounded border-5 h-100"
                                     style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
@@ -62,6 +65,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- Segunda tarjeta -->
                             <div class="col d-flex align-items-stretch">
                                 <div class="card border rounded border-5 h-100"
                                     style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
@@ -78,6 +82,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- Tercera tarjeta -->
                             <div class="col d-flex align-items-stretch">
                                 <div class="card border rounded border-5 h-100"
                                     style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
@@ -93,6 +98,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- Cuarta tarjeta -->
                             <div class="col d-flex align-items-stretch">
                                 <div class="card border rounded border-5 h-100"
                                     style="background-color: #f8f9fa; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
