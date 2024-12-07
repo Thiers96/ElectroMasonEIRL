@@ -52,7 +52,7 @@
                                             </select>
                                         </td>
                                         <td><input class="form-control cantidad" type="number" min="1"
-                                                value="1" onchange="calcularSubtotal(this)" required></td>
+                                                value="" onchange="calcularSubtotal(this)" required></td>
                                         <td><input class="form-control unidad-medida" type="text" readonly></td>
                                         <td><input class="form-control valor-unitario" type="number" readonly></td>
                                         <td><input class="form-control subtotal" type="number" readonly></td>
@@ -95,10 +95,10 @@
                                             </select>
                                         </td>
                                         <td><input class="form-control cantidad-oficio" type="number" min="1"
-                                                value="1" oninput="calcularSubtotalOficioGeneral(this)" required>
+                                                value="" oninput="calcularSubtotalOficioGeneral(this)" required>
                                         </td>
                                         <td><input class="form-control numero-jornadas" type="number" min="1"
-                                                value="1" oninput="calcularSubtotalOficioGeneral(this)" required>
+                                                value="" oninput="calcularSubtotalOficioGeneral(this)" required>
                                         </td>
                                         <td><input class="form-control valor-oficio" type="number" readonly></td>
                                         <td><input class="form-control subtotal-oficio" type="number" readonly></td>
@@ -137,17 +137,21 @@
                     <div class="modal-footer">
                         <div class="container">
                             <div class="row">
-                                <div class="col text-center">
-                                    <button class="btn btn-primary" type="button"
-                                        data-bs-dismiss="modal">Volver</button>
+                                <!-- Botón "Volver" alineado a la izquierda -->
+                                <div class="col text-start">
+                                    <button class="btn btn-primary" type="button" data-bs-dismiss="modal">
+                                        Volver
+                                    </button>
                                 </div>
-                                <div class="col text-center">
-                                    <button class="btn btn-primary" type="button"
-                                        onclick="generarPDF()">Aceptar</button>
+                                <!-- Botón "Aceptar" alineado a la derecha -->
+                                <div class="col text-end">
+                                    <button class="btn btn-primary" type="button" onclick="validarCamposYGenerarPDF()">
+                                        Aceptar
+                                    </button>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div>      
                 </div>
             </div>
         </div>
@@ -251,6 +255,34 @@
 
         <!-- Script para manejar el envío y actualización de datos -->
         <script>
+            // Obtener el campo de fecha
+            const fechaCotizacionInput = document.getElementById('fechaCotizacion');
+
+            // Obtener la fecha actual
+            const fechaActual = new Date();
+
+            // Formatear la fecha actual al formato YYYY-MM-DD
+            const formatoFecha = (fecha) => {
+                const year = fecha.getFullYear();
+                const month = String(fecha.getMonth() + 1).padStart(2, '0'); // Mes comienza desde 0
+                const day = String(fecha.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            // Establecer la fecha mínima (una semana atrás) y la máxima (una semana adelante)
+            const fechaMinima = new Date(fechaActual);
+            fechaMinima.setDate(fechaActual.getDate() - 7);
+
+            const fechaMaxima = new Date(fechaActual);
+            fechaMaxima.setDate(fechaActual.getDate() + 7);
+
+            // Asignar las restricciones de fecha al campo de entrada
+            fechaCotizacionInput.min = formatoFecha(fechaMinima);
+            fechaCotizacionInput.max = formatoFecha(fechaMaxima);
+
+            // Establecer la fecha predeterminada como la fecha actual
+            fechaCotizacionInput.value = formatoFecha(fechaActual);
+
             // Actualizar el nombre del cliente al seleccionar del desplegable
             function actualizarNombreCliente() {
                 const selectElement = document.getElementById('nombreClienteSelect');
@@ -475,6 +507,109 @@
                     .catch(error => {
                         console.error('Error al guardar los datos:', error);
                         alert('Hubo un error al guardar los datos. Intente nuevamente.');
+                    });
+            }
+
+            function validarCamposYGenerarPDF() {
+                // Obtener los campos a validar
+                const nombreCotizacion = document.getElementById('nombreCotizacion').value.trim();
+                const nombreCliente = document.getElementById('nombreCliente').value.trim();
+                const fechaCotizacion = document.getElementById('fechaCotizacion').value.trim();
+                const detalleCotizacion = document.getElementById('detalleCotizacion').value.trim();
+
+                // Validar que los campos no estén vacíos
+                if (!nombreCotizacion) {
+                    alert("El nombre de la cotización no puede estar vacío.");
+                    return;
+                }
+                if (!nombreCliente) {
+                    alert("Debe seleccionar un cliente.");
+                    return;
+                }
+                if (!fechaCotizacion) {
+                    alert("Debe seleccionar una fecha.");
+                    return;
+                }
+                if (!detalleCotizacion) {
+                    alert("Debe ingresar los detalles de la cotización.");
+                    return;
+                }
+
+                // Generar el PDF si todos los campos son válidos
+                generarPDF();
+
+                // Cerrar el modal manualmente (Bootstrap 5)
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modal-1'));
+                modal.hide();
+            }
+
+            function generarPDF() {
+                const materiales = [];
+                const manoObra = [];
+
+                document.querySelectorAll('#materiales-body tr').forEach(row => {
+                    const nombre = row.querySelector('.material-select option:checked').textContent;
+                    const cantidad = row.querySelector('.cantidad').value;
+                    const unidad = row.querySelector('.unidad-medida').value;
+                    const valor = row.querySelector('.valor-unitario').value;
+                    const subtotal = row.querySelector('.subtotal').value;
+                    materiales.push({
+                        nombre,
+                        cantidad,
+                        unidad,
+                        valor,
+                        subtotal
+                    });
+                });
+
+                document.querySelectorAll('#mano-obra-body tr').forEach(row => {
+                    const nombre = row.querySelector('.oficio-select option:checked').textContent;
+                    const cantidad = row.querySelector('.cantidad-oficio').value;
+                    const numeroJornadas = row.querySelector('.numero-jornadas').value;
+                    const valor = row.querySelector('.valor-oficio').value;
+                    const subtotal = row.querySelector('.subtotal-oficio').value;
+                    manoObra.push({
+                        nombre,
+                        cantidad,
+                        numeroJornadas,
+                        valor,
+                        subtotal
+                    });
+                });
+
+                const data = {
+                    nombre_cotizacion: document.querySelector('input[placeholder="Ingrese nombre"]').value,
+                    detalle: document.querySelector('textarea[placeholder="Ingrese los detalles"]').value,
+                    cliente: document.getElementById('nombreCliente').value,
+                    fecha: document.querySelector('input[type="date"]').value,
+                    materiales: materiales,
+                    mano_obra: manoObra
+                };
+
+                fetch('/generar-pdf', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            return response.text().then(text => {
+                                console.error('Error del servidor:', text);
+                                throw new Error('Error en la respuesta del servidor.');
+                            });
+                        }
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        window.open(url);
+                    })
+                    .catch(error => {
+                        console.error('Error al generar el PDF:', error);
+                        alert('Hubo un error al generar el PDF. Intente nuevamente.');
                     });
             }
         </script>
