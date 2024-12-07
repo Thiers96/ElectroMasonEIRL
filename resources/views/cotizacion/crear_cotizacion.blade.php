@@ -151,7 +151,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>      
+                    </div>
                 </div>
             </div>
         </div>
@@ -166,11 +166,9 @@
                 <table class="table table-striped-columns table-bordered">
                     <thead>
                         <tr>
-                            <th style="width: 220.688px;">Nombre&nbsp;<strong>Cotización</strong></th>
-                            <th style="width: 220.688px;">Nombre Cliente</th>
-                            <th>Fecha</th>
-                            <th>Seleccionar Materiales</th>
-                            <th>Adjuntar PDF</th>
+                            <th style="width: 33%;">Nombre&nbsp;<strong>Cotización</strong></th>
+                            <th style="width: 33%;">Nombre Cliente</th>
+                            <th style="width: 33%">Fecha</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -214,16 +212,6 @@
                             <td>
                                 <input type="date" class="form-control" id="fechaCotizacion" required>
                             </td>
-                            <td>
-                                <button class="btn btn-primary form-control" type="button" data-bs-target="#modal-1"
-                                    data-bs-toggle="modal" style="background: rgb(62,140,228);">
-                                    Materiales
-                                </button>
-                            </td>
-                            <td>
-                                <input type="file" class="form-control" id="archivoPdf" accept="application/pdf"
-                                    required>
-                            </td>
                         </tr>
                         <tr>
                             <td colspan="5">
@@ -232,6 +220,22 @@
                                 </label>
                                 <textarea class="form-control" placeholder="Ingrese los detalles" id="detalleCotizacion"
                                     style="width: 100%; height: 150px;" required></textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Seleccionar Materiales</th>
+                            <th>Adjuntar PDF</th>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button class="btn btn-primary form-control" type="button" data-bs-target="#modal-1"
+                                    data-bs-toggle="modal" style="background: rgb(62,140,228);">
+                                    Materiales
+                                </button>
+                            </td>
+                            <td>
+                                <input type="file" sclass="form-control" id="archivoPdf" accept="application/pdf"
+                                    required>
                             </td>
                         </tr>
                     </tbody>
@@ -244,7 +248,8 @@
                             </button>
                         </div>
                         <div class="col text-center">
-                            <button class="btn btn-success" type="button" onclick="guardarDatos()">
+                            <button class="btn btn-success" type="button" data-bs-toggle="modal"
+                                data-bs-target="#modalConfirmacion" onclick="prepararConfirmacion('guardar')">
                                 Guardar
                             </button>
                         </div>
@@ -252,6 +257,34 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal de Confirmación -->
+        <!-- Modal de Confirmación con Validación -->
+        <div class="modal fade" id="modalConfirmacion" tabindex="-1" role="dialog"
+            aria-labelledby="modalConfirmacionLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalConfirmacionLabel">Confirmación</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Está seguro de que desea guardar esta cotización?</p>
+                        <!-- Contenedor de mensajes de error -->
+                        <div id="errorMessages" class="alert alert-danger d-none" role="alert">
+                            <ul id="errorList"></ul>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-primary" type="button" onclick="validarYGuardar()">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
 
         <!-- Script para manejar el envío y actualización de datos -->
         <script>
@@ -293,6 +326,39 @@
             }
 
             // Tablas Modal y Envío de datos a servidor
+            // Validacion antes de envio
+            function validarYGuardar() {
+                const errorMessages = [];
+                const nombreCotizacion = document.getElementById('nombreCotizacion').value.trim();
+                const nombreCliente = document.getElementById('nombreCliente').value.trim();
+                const fechaCotizacion = document.getElementById('fechaCotizacion').value.trim();
+                const detalleCotizacion = document.getElementById('detalleCotizacion').value.trim();
+                const archivoPdf = document.getElementById('archivoPdf').files[0];
+
+                // Validar campos requeridos
+                if (!nombreCotizacion) errorMessages.push("El nombre de la cotización no puede estar vacío.");
+                if (!nombreCliente) errorMessages.push("Debe seleccionar un cliente.");
+                if (!fechaCotizacion) errorMessages.push("Debe seleccionar una fecha.");
+                if (!detalleCotizacion) errorMessages.push("Debe ingresar los detalles de la cotización.");
+                if (!archivoPdf) errorMessages.push("Debe adjuntar un archivo PDF.");
+
+                // Mostrar errores si existen
+                const errorContainer = document.getElementById('errorMessages');
+                const errorList = document.getElementById('errorList');
+                errorList.innerHTML = '';
+
+                if (errorMessages.length > 0) {
+                    errorMessages.forEach(msg => {
+                        const li = document.createElement('li');
+                        li.textContent = msg;
+                        errorList.appendChild(li);
+                    });
+                    errorContainer.classList.remove('d-none');
+                } else {
+                    errorContainer.classList.add('d-none');
+                    guardarDatos(); // Llama a la función que guarda los datos
+                }
+            }
 
             function cargarDatosMaterial(selectElement) {
                 const selectedOption = selectElement.options[selectElement.selectedIndex];
