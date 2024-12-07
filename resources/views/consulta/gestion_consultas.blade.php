@@ -36,23 +36,27 @@
 
             <!-- Barra de búsqueda y botones de acción -->
             <div class="container">
-                <div class="row pt-2 pb-2 d-flex align-items-center text-center"
+                <div class="row pt-2 pb-2 d-flex align-items-center"
                     style="background: rgba(255,255,255,0.46);border-radius: 5px;">
-                    <div class="col">
+
+                    <!-- Columna izquierda: Búsqueda -->
+                    <div class="col text-start d-flex align-items-center"> <!-- Alineación a la izquierda -->
                         <form method="GET" action="{{ route('gestion_consultas_user') }}"
-                            class="d-flex align-items-center justify-content-center">
+                            class="d-flex align-items-center">
                             <input class="border rounded" type="search" name="search"
-                                placeholder="Nombre de la consulta" style="margin-left: 16px;">
-                            <button class="btn btn-primary" type="submit"
-                                style="background: #3e8ce4;margin-left: 19px;">Buscar</button>
+                                placeholder="Nombre de la consulta" style="margin-right: 10px;">
+                            <button class="btn btn-primary" type="submit" style="background: #3e8ce4;">Buscar</button>
                         </form>
                     </div>
-                    <div class="col text-end d-flex align-items-center justify-content">
-                        <a class="btn btn-primary" role="button"
-                            style="margin-right: 36px;background: rgb(62,140,228);"
+
+                    <!-- Columna derecha: Botones -->
+                    <div class="col text-end d-flex align-items-center justify-content-end">
+                        <!-- Alineación a la derecha -->
+                        <a class="btn btn-primary me-3" role="button" style="background: rgb(62,140,228);"
                             href="{{ route('consultas.create') }}">Crear Nueva Consulta</a>
-                        <button class="btn btn-danger" type="button" data-bs-target="#modal-1" data-bs-toggle="modal"
-                            style="margin-right: 21px;">Eliminar</button>
+                        <button class="btn btn-danger" type="button" data-bs-target="#modal-1" data-bs-toggle="modal">
+                            Eliminar
+                        </button>
                     </div>
                 </div>
             </div>
@@ -68,7 +72,7 @@
                                 <th style="width: 35%;">Detalle</th>
                                 <th style="width: 10%;">Fecha</th>
                                 <th style="width: 5%;">Selecciona</th>
-                                <th style="width: 10%;">Estado Consulta</th> 
+                                <th style="width: 10%;">Estado Consulta</th>
                             </tr>
                         </thead>
                         <tbody>

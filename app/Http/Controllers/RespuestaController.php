@@ -58,8 +58,8 @@ class RespuestaController extends Controller
         $respuesta = Respuesta::with('cotizacion')->findOrFail($id);
         $consulta = $respuesta->consulta;
 
-        // Marcar la respuesta como vista
-        if (!$respuesta->visto) {
+        // Verificar si el usuario autenticado tiene el rol 2 antes de marcar como visto
+        if (Auth::user()->rol_id === 2 && !$respuesta->visto) {
             $respuesta->visto = true;
             $respuesta->save();
         }
