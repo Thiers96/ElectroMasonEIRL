@@ -50,7 +50,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
             'ciudad_id' => $request->ciudad_id,
             'rut' => $request->rut,
-            'empresa' => $isEmpresa ? ($request->empresa ?? 'Empresa genérica') : null,
+            'empresa' => $isEmpresa ? $request->empresa : null,
             'rol_id' => 2, 
         ]);
 
