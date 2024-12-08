@@ -34,6 +34,7 @@
                             <th>Nombre Consulta</th>
                             <th>Detalle</th>
                             <th>Nombre Cliente</th>
+                            <th>Empresa</th>
                             <th>Fecha</th>
                             <th>Selecciona</th>
                             <th>Estado Consulta</th>
@@ -45,6 +46,7 @@
                                 <td>{{ $consulta->nombre_consulta }}</td>
                                 <td>{{ $consulta->detalle }}</td>
                                 <td>{{ $consulta->user->name }}</td>
+                                <td>{{ $consulta->user->empresa ?? 'No asignada' }}</td>
                                 <td>{{ \Carbon\Carbon::parse($consulta->fecha)->format('d/m/Y') }}</td>
                                 <td class="d-flex justify-content-center" style="padding-top: 16px;">
                                     <input type="checkbox" class="consulta-checkbox" data-id="{{ $consulta->id }}">
@@ -65,70 +67,72 @@
                     </tbody>
                 </table>
             </div>
-        </div>
 
-        {{-- Modal de confirmación --}}
-        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content text-white bg-dark">
-                    <div class="modal-body text-center">
-                        <p>¿Desea eliminar las consultas seleccionadas?</p>
-                        <button type="button" id="confirmDelete" class="btn btn-primary text-white">Aceptar</button>
-                        <button type="button" class="btn btn-secondary text-white"
-                            data-bs-dismiss="modal">Cancelar</button>
+
+            {{-- Modal de confirmación --}}
+            <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content text-white bg-dark">
+                        <div class="modal-body text-center">
+                            <p>¿Desea eliminar las consultas seleccionadas?</p>
+                            <button type="button" id="confirmDelete"
+                                class="btn btn-primary text-white">Aceptar</button>
+                            <button type="button" class="btn btn-secondary text-white"
+                                data-bs-dismiss="modal">Cancelar</button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Script para mostrar el modal y procesar la eliminación -->
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                // Mostrar el modal al hacer clic en el botón "Eliminar"
-                document.querySelector('#btnEliminar').addEventListener('click', function() {
-                    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-                    deleteModal.show();
-                });
-
-                // Procesar la eliminación al hacer clic en "Aceptar" en el modal
-                document.querySelector('#confirmDelete').addEventListener('click', function() {
-                    // Recoger los IDs de las consultas seleccionadas
-                    let selectedIds = [];
-                    document.querySelectorAll('.consulta-checkbox:checked').forEach(function(checkbox) {
-                        selectedIds.push(checkbox.getAttribute('data-id'));
+            <!-- Script para mostrar el modal y procesar la eliminación -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Mostrar el modal al hacer clic en el botón "Eliminar"
+                    document.querySelector('#btnEliminar').addEventListener('click', function() {
+                        var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+                        deleteModal.show();
                     });
 
-                    if (selectedIds.length > 0) {
-                        // Enviar la solicitud de eliminación al backend usando AJAX
-                        fetch('/consulta/eliminar', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                        .getAttribute('content')
-                                },
-                                body: JSON.stringify({
-                                    ids: selectedIds
+                    // Procesar la eliminación al hacer clic en "Aceptar" en el modal
+                    document.querySelector('#confirmDelete').addEventListener('click', function() {
+                        // Recoger los IDs de las consultas seleccionadas
+                        let selectedIds = [];
+                        document.querySelectorAll('.consulta-checkbox:checked').forEach(function(checkbox) {
+                            selectedIds.push(checkbox.getAttribute('data-id'));
+                        });
+
+                        if (selectedIds.length > 0) {
+                            // Enviar la solicitud de eliminación al backend usando AJAX
+                            fetch('/consulta/eliminar', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                                            .getAttribute('content')
+                                    },
+                                    body: JSON.stringify({
+                                        ids: selectedIds
+                                    })
                                 })
-                            })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.success) {
-                                    // Recargar la página o actualizar la lista para reflejar los cambios
-                                    location.reload();
-                                } else {
-                                    alert("Ocurrió un error al eliminar las consultas: " + data.message);
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                alert("Ocurrió un error inesperado. Por favor, intenta nuevamente.");
-                            });
-                    } else {
-                        alert("No ha seleccionado ninguna consulta para eliminar.");
-                    }
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        // Recargar la página o actualizar la lista para reflejar los cambios
+                                        location.reload();
+                                    } else {
+                                        alert("Ocurrió un error al eliminar las consultas: " + data.message);
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    alert("Ocurrió un error inesperado. Por favor, intenta nuevamente.");
+                                });
+                        } else {
+                            alert("No ha seleccionado ninguna consulta para eliminar.");
+                        }
+                    });
                 });
-            });
-        </script>
+            </script>
     </header>
 </x-app-layout>

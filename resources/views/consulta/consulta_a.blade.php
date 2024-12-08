@@ -8,9 +8,10 @@
                 <table class="table table-striped-columns table-bordered">
                     <thead>
                         <tr>
-                            <th style="width: 33.33%;">Asunto de la Consulta</th>
-                            <th style="width: 33.33%;">Nombre del Interesado</th>
-                            <th style="width: 33.33%;">Fecha de la Consulta</th>
+                            <th style="width: 25%;">Asunto de la Consulta</th>
+                            <th style="width: 25%;">Nombre del Interesado</th>
+                            <th style="width: 25%;">Empresa</th>
+                            <th style="width: 25%;">Fecha de la Consulta</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -24,13 +25,18 @@
                                     class="form-control" readonly>
                             </td>
                             <td>
+                                <input type="text" name="nombre_empresa"
+                                    value="{{ $consulta->user->empresa ?? 'No asignada' }}" class="form-control"
+                                    readonly>
+                            </td>
+                            <td>
                                 <input type="text" name="fecha"
                                     value="{{ \Carbon\Carbon::parse($consulta->fecha)->format('d/m/Y') }}"
                                     class="form-control" readonly>
                             </td>
                         </tr>
                         <tr>
-                            <td colspan="3">
+                            <td colspan="4">
                                 <label for="detalle_consulta" class="form-label"><strong>Detalle de la
                                         Consulta</strong></label>
                                 <textarea name="detalle_consulta" class="form-control" style="width: 100%; height: 150px;" readonly>{{ $consulta->detalle }}</textarea>
@@ -38,7 +44,7 @@
                         </tr>
                         @if ($consulta->adjunto)
                             <tr>
-                                <td colspan="3">
+                                <td colspan="4">
                                     <label for="archivos_adjuntos" class="form-label"><strong>Archivos
                                             Adjuntos</strong></label>
                                     <div id="archivos_adjuntos" class="border rounded"
@@ -107,8 +113,11 @@
                         <button class="btn btn-primary mx-2" data-bs-toggle="modal"
                             data-bs-target="#modal-2">Enviar</button>
                     </div>
-                    <textarea class="form-control-lg mt-2" id="detalle_respuesta" placeholder="Mensaje de respuesta" style="width: 90%;"
-                        required></textarea>
+                    <div class="text-start mt-3" style="width: 90%; margin: 0 auto;">
+                        <label for="detalle_respuesta" style="font-weight: bold;">Detalle para la respuesta:</label>
+                        <textarea class="form-control-lg mt-2" id="detalle_respuesta" placeholder="Mensaje de respuesta" style="width: 100%;"
+                            required></textarea>
+                    </div>
                 </div>
                 <div class="col-1 invisible"></div>
             </div>
@@ -185,20 +194,6 @@
             </div>
         </div>
 
-        <!-- Mostrar mensaje de éxito -->
-        @if (session('success'))
-            <div class="alert alert-success text-center mt-3">{{ session('success') }}</div>
-        @endif
-
-        <!-- Mostrar mensajes de error -->
-        @if ($errors->any())
-            <div class="alert alert-danger text-center mt-3">
-                @foreach ($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
-
         <!-- Modal Confirmación de Envío -->
         <div class="modal fade" id="modal-2" tabindex="-1" aria-labelledby="modal-2-label" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -209,9 +204,14 @@
                             aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                        <!-- Contenedor para mensajes de error -->
+                        <div id="errorMessages" class="alert alert-danger d-none" role="alert">
+                            <ul id="errorList"></ul>
+                        </div>
                         <p class="text-center">Asegúrate que todos los datos sean correctos antes de enviar la
                             respuesta.</p>
                     </div>
+
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                         <form action="{{ route('respuesta.store', $consulta->id) }}" method="POST">
@@ -223,7 +223,7 @@
                             <input type="hidden" name="user_id" value="{{ $consulta->user_id }}">
                             <input type="hidden" name="consulta_id" value="{{ $consulta->id }}">
                             <input type="hidden" name="cotizacion_id" id="cotizacion_id_final">
-                            <button type="submit" class="btn btn-primary">Aceptar</button>
+                            <button type="button" id="validar-y-enviar" class="btn btn-primary">Aceptar</button>
                         </form>
                     </div>
                 </div>
@@ -232,16 +232,71 @@
     </header>
 
     <script>
-        document.getElementById('seleccionar-cotizacion').addEventListener('click', function() {
-            const cotizacionSeleccionada = document.querySelector('input[name="cotizacion_id_temporal"]:checked');
-            if (cotizacionSeleccionada) {
-                document.getElementById('cotizacion_id_final').value = cotizacionSeleccionada.value;
-            }
-        });
+        document.addEventListener('DOMContentLoaded', function() {
+            // Seleccionar elementos clave
+            const aceptarButton = document.getElementById('validar-y-enviar');
+            const errorMessagesContainer = document.getElementById('errorMessages');
+            const errorList = document.getElementById('errorList');
+            const detalleRespuestaInput = document.getElementById('detalle_respuesta');
+            const detalleRespuestaFinalInput = document.getElementById('detalle_respuesta_final');
+            const cotizacionIdFinalInput = document.getElementById('cotizacion_id_final');
 
-        document.querySelector('button[data-bs-target="#modal-2"]').addEventListener('click', function() {
-            document.getElementById('detalle_respuesta_final').value = document.getElementById('detalle_respuesta')
-                .value;
+            // Flag para saber si ya se mostró el aviso de cotización
+            let avisoCotizacionMostrado = false;
+
+            // Validación y Envío
+            aceptarButton?.addEventListener('click', function(event) {
+                // Limpiar mensajes de error previos
+                errorMessagesContainer.classList.add('d-none');
+                errorList.innerHTML = '';
+
+                // Validar campos obligatorios
+                const errores = [];
+                const detalleRespuesta = detalleRespuestaInput?.value.trim();
+
+                if (!detalleRespuesta) {
+                    errores.push('Debe escribir un mensaje en el detalle de la respuesta.');
+                }
+
+                // Mostrar errores obligatorios y detener envío si existen
+                if (errores.length > 0) {
+                    errores.forEach(error => {
+                        const li = document.createElement('li');
+                        li.textContent = error;
+                        errorList.appendChild(li);
+                    });
+
+                    errorMessagesContainer.classList.remove('d-none');
+                    return; // Detener envío
+                }
+
+                // Avisar sobre la cotización si no se seleccionó
+                if (!cotizacionIdFinalInput?.value && !avisoCotizacionMostrado) {
+                    const li = document.createElement('li');
+                    li.textContent =
+                        'No se seleccionó una cotización. Esto es opcional, pero se recomienda hacerlo.';
+                    errorList.appendChild(li);
+
+                    errorMessagesContainer.classList.remove('d-none');
+                    avisoCotizacionMostrado = true; // Marcar que ya se mostró el aviso
+                    return; // Mostrar aviso pero no detener en el segundo intento
+                }
+
+                // Si no hay errores, pasar valores al formulario oculto y enviar
+                if (detalleRespuestaFinalInput) {
+                    detalleRespuestaFinalInput.value = detalleRespuesta;
+                }
+
+                // Enviar el formulario manualmente
+                const form = document.querySelector(
+                    'form[action="{{ route('respuesta.store', $consulta->id) }}"]'
+                );
+                if (form) {
+                    form.submit();
+                } else {
+                    console.error('Formulario no encontrado.');
+                }
+            });
         });
     </script>
 </x-app-layout>
