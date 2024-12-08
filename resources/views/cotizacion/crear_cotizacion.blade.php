@@ -200,7 +200,7 @@
                                                     <option value="{{ $cliente->id }}"
                                                         data-empresa="{{ $cliente->empresa }}"
                                                         data-nombre="{{ $cliente->name }}">
-                                                        {{ $cliente->empresa }}
+                                                        {{ $cliente->empresa }} ({{ $cliente->name }})
                                                     </option>
                                                 @endif
                                             @endforeach

@@ -55,8 +55,8 @@
                     <td>{{ $material['cantidad'] }}</td>
                     <td>{{ $material['nombre'] }}</td>
                     <td>{{ $material['unidad'] }}</td>
-                    <td class="text-right">{{ number_format($material['valor'], 2) }}</td>
-                    <td class="text-right">{{ number_format($material['subtotal'], 2) }}</td>
+                    <td class="text-right">${{ number_format($material['valor'], 0) }}</td>
+                    <td class="text-right">${{ number_format($material['subtotal'], 0) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -79,8 +79,8 @@
                     <td>{{ $obra['cantidad'] }}</td>
                     <td>{{ $obra['numeroJornadas'] }}</td>
                     <td>{{ $obra['nombre'] }}</td>
-                    <td class="text-right">{{ number_format($obra['valor'], 2) }}</td>
-                    <td class="text-right">{{ number_format($obra['subtotal'], 2) }}</td>
+                    <td class="text-right">${{ number_format($obra['valor'], 0) }}</td>
+                    <td class="text-right">${{ number_format($obra['subtotal'], 0) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -90,15 +90,15 @@
     <table>
         <tr>
             <td>Subtotal</td>
-            <td class="text-right">{{ number_format($subtotal, 2) }}</td>
+            <td class="text-right">${{ number_format($subtotal, 0) }}</td>
         </tr>
         <tr>
             <td>IVA (19%)</td>
-            <td class="text-right">{{ number_format($iva, 2) }}</td>
+            <td class="text-right">${{ number_format($iva, 0) }}</td>
         </tr>
         <tr>
             <td><strong>Total</strong></td>
-            <td class="text-right"><strong>{{ number_format($total, 2) }}</strong></td>
+            <td class="text-right"><strong>${{ number_format($total, 0) }}</strong></td>
         </tr>
     </table>
 </body>
