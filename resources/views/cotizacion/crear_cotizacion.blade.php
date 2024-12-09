@@ -258,7 +258,6 @@
             </div>
         </div>
 
-        <!-- Modal de Confirmación -->
         <!-- Modal de Confirmación con Validación -->
         <div class="modal fade" id="modalConfirmacion" tabindex="-1" role="dialog"
             aria-labelledby="modalConfirmacionLabel" aria-hidden="true">

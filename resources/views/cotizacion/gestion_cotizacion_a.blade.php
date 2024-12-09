@@ -14,11 +14,11 @@
                             <input class="border rounded" type="search" name="search"
                                 placeholder="Nombre de la Cotización" value="{{ request('search') }}"
                                 style="width: 200px;">
-                            <button class="btn btn-primary" type="submit">Buscar</button>
+                            <button style="background: #3e8ce4; margin-left: 19px;" class="btn btn-primary" type="submit">Buscar</button>
                         </form>
                     </div>
                     <div class="col text-end">
-                        <a class="btn btn-primary" href="{{ route('cotizaciones.create') }}">Crear</a>
+                        <a class="btn btn-primary" style="background: #3e8ce4; margin-right: 19px;" href="{{ route('cotizaciones.create') }}">Crear</a>
                         <button class="btn btn-danger" type="button" data-bs-toggle="modal"
                             data-bs-target="#modal-1">Eliminar</button>
                     </div>

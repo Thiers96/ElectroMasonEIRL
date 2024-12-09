@@ -14,6 +14,7 @@
                             <tr>
                                 <th>Nombre Proyecto</th>
                                 <th>Nombre Cliente</th>
+                                <th>Empresa</th>
                                 <th>Fecha Inicio Proyecto</th>
                                 <th>Fecha Término Proyecto</th>
                                 <th>Ciudad</th>
@@ -28,14 +29,25 @@
                                         class="form-control" required>
                                 </td>
                                 <td>
-                                    <select name="cliente_id" id="select-cliente" class="form-control" required>
-                                        <option value="" disabled>Seleccione un cliente</option>
-                                        @foreach ($clientes as $cliente)
-                                            <option value="{{ $cliente->id }}"
-                                                {{ $proyecto->user_id == $cliente->id ? 'selected' : '' }}>
-                                                {{ $cliente->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    @php
+                                        // Obtener el cliente asignado al proyecto
+                                        $clienteAsignado = $clientes->firstWhere('id', $proyecto->user_id);
+                                    @endphp
+
+                                    <input type="text" class="form-control"
+                                        value="{{ $clienteAsignado ? $clienteAsignado->name : '' }}" readonly>
+                                </td>
+                                <td>
+                                    @php
+                                        // Buscar al cliente seleccionado y obtener su empresa
+                                        $clienteSeleccionado = $clientes->firstWhere('id', $proyecto->user_id);
+                                        $empresa =
+                                            $clienteSeleccionado && $clienteSeleccionado->empresa
+                                                ? $clienteSeleccionado->empresa
+                                                : '';
+                                    @endphp
+
+                                    <input type="text" class="form-control" value="{{ $empresa }}" readonly>
                                 </td>
                                 <td>
                                     <input type="date" name="fecha_ini"
@@ -69,7 +81,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="3">
+                                <td colspan="4">
                                     <label for="detalle" class="form-label"><strong>Detalle del
                                             Proyecto</strong></label>
                                     <textarea name="detalle" id="detalle" placeholder="Ingrese los detalles" class="form-control"
@@ -87,7 +99,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="6">
+                                <td colspan="7">
                                     <label for="adjuntos" class="form-label"><strong>Archivos Adjuntos</strong></label>
                                     <input type="file" name="adjuntos[]" id="adjuntos" class="form-control"
                                         multiple>

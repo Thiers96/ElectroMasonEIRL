@@ -28,23 +28,31 @@
                                 <td>
                                     <select name="cliente_id" id="select-cliente" class="form-control" required>
                                         <option value="" disabled selected>Seleccione un cliente</option>
-                                        <optgroup label="Clientes">
+                                        <optgroup label="Usuarios">
                                             @foreach ($clientes as $cliente)
-                                                <option value="{{ $cliente->id }}">{{ $cliente->name }}</option>
+                                                @if (!$cliente->empresa)
+                                                    <option value="{{ $cliente->id }}">{{ $cliente->name }}</option>
+                                                @endif
                                             @endforeach
                                         </optgroup>
-                                        <optgroup label="Administradores">
-                                            @foreach ($administradores as $admin)
-                                                <option value="{{ $admin->id }}">{{ $admin->name }}</option>
+                                        <optgroup label="Empresas">
+                                            @foreach ($clientes as $cliente)
+                                                @if ($cliente->empresa)
+                                                    <option value="{{ $cliente->id }}">
+                                                        {{ $cliente->empresa }} ({{ $cliente->name }})
+                                                    </option>
+                                                @endif
                                             @endforeach
                                         </optgroup>
                                     </select>
                                 </td>
                                 <td>
-                                    <input type="date" name="fecha_ini" class="form-control" required>
+                                    <input type="date" id="fecha-inicio" name="fecha_ini" class="form-control"
+                                        required>
                                 </td>
                                 <td>
-                                    <input type="date" name="fecha_fin" class="form-control" required>
+                                    <input type="date" id="fecha-termino" name="fecha_fin" class="form-control"
+                                        required>
                                 </td>
                                 <td>
                                     <select name="ciudad_id" id="ciudad" class="form-control" required>
@@ -69,6 +77,20 @@
                                         style="width: 100%; height: 150px;" required></textarea>
                                 </td>
                             </tr>
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <a class="btn btn-primary" role="button"
+                                        style="background: rgb(62,140,228); margin-right: 20px;"
+                                        href="{{ route('gestion_proyectos') }}">
+                                        Volver
+                                    </a>
+                                    <button class="btn btn-primary" type="button"
+                                        style="background: rgb(62,140,228); margin-left: 20px;" data-bs-toggle="modal"
+                                        data-bs-target="#confirmacionModal">
+                                        Generar
+                                    </button>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -76,20 +98,12 @@
                 <input type="hidden" name="fase_id" value="1">
                 <input type="hidden" name="observaciones" value="Sin Problemas">
             </form>
-
-
-            <div class="container border rounded border-3 border-secondary d-lg-flex justify-content-lg-center align-items-lg-center p-2"
-                style="margin-top: 16px; background: rgba(255,255,255,0.46);">
-                <a class="btn btn-primary" role="button" style="background: rgb(62,140,228); margin-right: 32px;"
-                    href="{{ route('gestion_proyectos') }}">Volver</a>
-                <button class="btn btn-primary" type="button" style="background: rgb(62,140,228); margin-right: 27px;"
-                    data-bs-toggle="modal" data-bs-target="#confirmacionModal">Generar</button>
-            </div>
         </div>
+
         <!-- Modal de Confirmación -->
-        <div class="modal fade" id="confirmacionModal" tabindex="-1" aria-labelledby="confirmacionModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog">
+        <div class="modal fade" id="confirmacionModal" tabindex="-1" role="dialog"
+            aria-labelledby="confirmacionModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title" id="confirmacionModalLabel">Confirmación de Creación de Proyecto</h4>
@@ -97,11 +111,15 @@
                     </div>
                     <div class="modal-body">
                         <p>¿Está seguro de que desea crear este proyecto?</p>
+                        <!-- Contenedor de mensajes de error -->
+                        <div id="errorMessages" class="alert alert-danger d-none" role="alert">
+                            <ul id="errorList"></ul>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-primary"
-                            onclick="document.getElementById('form-crear-proyecto').submit();">Aceptar</button>
+                        <button class="btn btn-primary" type="button"
+                            onclick="validarYCrearProyecto()">Aceptar</button>
                     </div>
                 </div>
             </div>
@@ -180,8 +198,89 @@
         </div>
 
         <script>
-            function setCotizacionId(id) {
-                document.getElementById('cotizacion_id').value = id;
+            document.addEventListener('DOMContentLoaded', function() {
+                // Obtener el campo de fecha
+                const fechaInicio = document.getElementById('fecha-inicio');
+
+                // Obtener la fecha actual
+                const fechaActual = new Date();
+
+                // Formatear la fecha actual al formato YYYY-MM-DD
+                const formatoFecha = (fecha) => {
+                    const year = fecha.getFullYear();
+                    const month = String(fecha.getMonth() + 1).padStart(2, '0'); // Mes comienza desde 0
+                    const day = String(fecha.getDate()).padStart(2, '0');
+                    return `${year}-${month}-${day}`;
+                };
+
+                // Establecer la fecha mínima (una semana atrás)
+                const fechaMinima = new Date(fechaActual);
+                fechaMinima.setDate(fechaActual.getDate() - 7);
+
+                // Asignar las restricciones de fecha al campo de entrada
+                fechaInicio.min = formatoFecha(fechaMinima);
+
+                // Establecer la fecha predeterminada como la fecha actual
+                fechaInicio.value = formatoFecha(fechaActual);
+            });
+            document.addEventListener('DOMContentLoaded', function() {
+                const fechaInicio = document.getElementById('fecha-inicio');
+                const fechaTermino = document.getElementById('fecha-termino');
+
+                // Configurar restricciones iniciales basadas en el valor predeterminado de fecha inicio
+                if (fechaInicio.value) {
+                    fechaTermino.setAttribute('min', fechaInicio.value);
+                    console.log(`Restricción inicial configurada: Fecha término mínimo es ${fechaInicio.value}`);
+                }
+
+                // Actualizar restricciones dinámicamente cuando cambia la fecha de inicio
+                fechaInicio.addEventListener('change', function() {
+                    if (fechaInicio.value) {
+                        fechaTermino.setAttribute('min', fechaInicio.value);
+                        console.log(`Restricciones actualizadas: Fecha término mínimo es ${fechaInicio.value}`);
+                    }
+                });
+            });
+
+            function validarYCrearProyecto() {
+                const errorMessages = document.getElementById('errorMessages');
+                const errorList = document.getElementById('errorList');
+
+                // Limpiar mensajes de error
+                errorList.innerHTML = '';
+                errorMessages.classList.add('d-none');
+
+                // Obtener valores de los campos
+                const nombreProyecto = document.querySelector('input[name="nombre_proyecto"]').value.trim();
+                const cliente = document.querySelector('select[name="cliente_id"]').value.trim();
+                const fechaInicio = document.querySelector('input[name="fecha_ini"]').value.trim();
+                const fechaTermino = document.querySelector('input[name="fecha_fin"]').value.trim();
+                const ciudad = document.querySelector('select[name="ciudad_id"]').value.trim();
+                const cotizacion = document.getElementById('cotizacion_id').value.trim();
+                const detalles = document.querySelector('textarea[name="detalle"]').value.trim();
+
+                // Validar campos obligatorios
+                const errores = [];
+                if (!nombreProyecto) errores.push('El nombre del proyecto es obligatorio.');
+                if (!cliente) errores.push('Debe seleccionar un cliente.');
+                if (!fechaInicio) errores.push('Debe seleccionar una fecha de inicio.');
+                if (!fechaTermino) errores.push('Debe seleccionar una fecha de término.');
+                if (!ciudad) errores.push('Debe seleccionar una ciudad.');
+                if (!cotizacion) errores.push('Debe adjuntar una cotización.');
+                if (!detalles) errores.push('Los detalles del proyecto son obligatorios.');
+
+                // Mostrar errores si existen
+                if (errores.length > 0) {
+                    errores.forEach(error => {
+                        const li = document.createElement('li');
+                        li.textContent = error;
+                        errorList.appendChild(li);
+                    });
+                    errorMessages.classList.remove('d-none');
+                } else {
+                    // Enviar formulario si no hay errores
+                    document.getElementById('form-crear-proyecto').submit();
+                }
             }
 
             $(document).ready(function() {
