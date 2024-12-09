@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->timestamps();
         });
-        
+
         Schema::create('materiales', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
@@ -45,7 +45,6 @@ return new class extends Migration
             $table->timestamps();
             //Referencias llaves foraneas
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            
         });
 
         Schema::create('consulta', function (Blueprint $table) {
@@ -57,14 +56,14 @@ return new class extends Migration
             //Llaves foraneas
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('cotizacion_id')->nullable();
-           
+
             $table->timestamps();
             //Referencias llaves foraneas
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('cotizacion_id')->references('id')->on('cotizacion')->onDelete('cascade');
         });
 
-        Schema::create('respuesta', function(Blueprint $table){
+        Schema::create('respuesta', function (Blueprint $table) {
             $table->id();
             $table->string('nombre_respuesta');
             $table->text('detalle');
@@ -75,7 +74,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('consulta_id');
             $table->unsignedBigInteger('cotizacion_id')->nullable();
-           
+
             $table->timestamps();
             //Referencias llaves foraneas
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
@@ -96,7 +95,7 @@ return new class extends Migration
             $table->unsignedBigInteger('cotizacion_id');
             $table->unsignedBigInteger('fase_id');
             $table->unsignedBigInteger('ciudad_id');
-            
+
             $table->timestamps();
             //Referencias llaves foraneas
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
@@ -111,13 +110,36 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('proyecto');
+        // Eliminar las claves foráneas antes de las tablas
+        Schema::table('respuesta', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+            $table->dropForeign(['consulta_id']);
+            $table->dropForeign(['cotizacion_id']);
+        });
+
+        Schema::table('consulta', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+            $table->dropForeign(['cotizacion_id']);
+        });
+
+        Schema::table('cotizacion', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+        });
+
+        Schema::table('proyecto', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+            $table->dropForeign(['cotizacion_id']);
+            $table->dropForeign(['fase_id']);
+            $table->dropForeign(['ciudad_id']);
+        });
+
+        // Eliminar las tablas en el orden correcto
+        Schema::dropIfExists('respuesta');
         Schema::dropIfExists('consulta');
         Schema::dropIfExists('cotizacion');
+        Schema::dropIfExists('proyecto');
         Schema::dropIfExists('fase');
         Schema::dropIfExists('materiales');
-        Schema::dropIfExists('unidades_medida');
         Schema::dropIfExists('mano_obra');
     }
 };
-

@@ -71,6 +71,13 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Eliminar las claves foráneas antes de eliminar las tablas
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropForeign(['rol_id']);
+            $table->dropForeign(['ciudad_id']);
+        });
+
+        // Eliminar las tablas en el orden correcto
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('users');
