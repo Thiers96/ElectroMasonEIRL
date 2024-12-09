@@ -32,9 +32,13 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'rut' => ['required', 'string', 'max:255', 'unique:users,rut', new ValidRut()],
-            'empresa' => ['nullable', 'string', 'max:255'],
-            // Otros campos...
+            'name' => ['required', 'string', 'max:255'], // Nombre obligatorio y máximo 255 caracteres
+            'apellido' => ['required', 'string', 'max:255'], // Apellido obligatorio y máximo 255 caracteres
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'], // Email único y formato válido
+            'password' => ['required', 'confirmed', Rules\Password::defaults()], // Contraseña requerida con confirmación
+            'ciudad_id' => ['required', 'integer', 'exists:ciudad,id'], // ID de ciudad debe existir en la tabla `ciudades`
+            'rut' => ['required', 'string', 'max:255', 'unique:users,rut', new ValidRut()], // Validación personalizada para RUT
+            'empresa' => ['nullable', 'string', 'max:255'], // Campo opcional para empresas
         ]);
 
         // Obtener solo la parte numérica del RUT
@@ -51,11 +55,15 @@ class RegisteredUserController extends Controller
             'ciudad_id' => $request->ciudad_id,
             'rut' => $request->rut,
             'empresa' => $isEmpresa ? $request->empresa : null,
-            'rol_id' => 2, 
+            'rol_id' => 2,
         ]);
 
         event(new Registered($user));
 
-        return redirect(route('login'))->with('status', 'Registro exitoso. Por favor, inicia sesión.');
+        // Autenticar automáticamente al usuario
+        Auth::login($user);
+
+        // Redirigir al `home_c` después de registrarse
+        return redirect()->route('home_c');
     }
 }
