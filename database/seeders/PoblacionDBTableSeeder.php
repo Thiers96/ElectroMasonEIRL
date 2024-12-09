@@ -50,6 +50,7 @@ class PoblacionDBTableSeeder extends Seeder
                 'name' => 'Administrador Temporal',
                 'email' => 'admin@example.com',
                 'password' => Hash::make('inacap.2024'), // Cambia esta contraseña para producción
+                'email_verified_at' => now(), // Marca el correo como verificado
                 'rol_id' => 1,
                 'ciudad_id' => 1, // Asigna una ciudad válida, asegúrate de tener ciudades en la tabla
                 'rut' => '12345678-9',
@@ -59,6 +60,7 @@ class PoblacionDBTableSeeder extends Seeder
                 'name' => 'Juan Pérez',
                 'email' => 'juan.perez@example.com',
                 'password' => Hash::make('inacap.2024'),
+                'email_verified_at' => now(), // Marca el correo como verificado
                 'rol_id' => 2,
                 'ciudad_id' => 2,
                 'rut' => '87654321-K',
@@ -68,6 +70,7 @@ class PoblacionDBTableSeeder extends Seeder
                 'name' => 'Ana López',
                 'email' => 'ana.lopez@example.com',
                 'password' => Hash::make('inacap.2024'),
+                'email_verified_at' => now(), // Marca el correo como verificado
                 'rol_id' => 2,
                 'ciudad_id' => 3,
                 'rut' => '19283746-5',
@@ -77,6 +80,7 @@ class PoblacionDBTableSeeder extends Seeder
                 'name' => 'Carlos Soto',
                 'email' => 'carlos.soto@example.com',
                 'password' => Hash::make('inacap.2024'),
+                'email_verified_at' => now(), // Marca el correo como verificado
                 'rol_id' => 2,
                 'ciudad_id' => 4,
                 'rut' => '10293847-3',
@@ -86,6 +90,7 @@ class PoblacionDBTableSeeder extends Seeder
                 'name' => 'María Rivera',
                 'email' => 'maria.rivera@example.com',
                 'password' => Hash::make('inacap.2024'),
+                'email_verified_at' => now(), // Marca el correo como verificado
                 'rol_id' => 2,
                 'ciudad_id' => 5,
                 'rut' => '39485761-2',
@@ -95,6 +100,7 @@ class PoblacionDBTableSeeder extends Seeder
                 'name' => 'Pedro González',
                 'email' => 'pedro.gonzalez@example.com',
                 'password' => Hash::make('inacap.2024'),
+                'email_verified_at' => now(), // Marca el correo como verificado
                 'rol_id' => 2,
                 'ciudad_id' => 6,
                 'rut' => '56781234-8',
