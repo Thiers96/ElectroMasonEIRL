@@ -199,49 +199,54 @@
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-                // Obtener el campo de fecha
+                // Configuración inicial de fechas
                 const fechaInicio = document.getElementById('fecha-inicio');
-
-                // Obtener la fecha actual
+                const fechaTermino = document.getElementById('fecha-termino');
                 const fechaActual = new Date();
 
-                // Formatear la fecha actual al formato YYYY-MM-DD
                 const formatoFecha = (fecha) => {
                     const year = fecha.getFullYear();
-                    const month = String(fecha.getMonth() + 1).padStart(2, '0'); // Mes comienza desde 0
+                    const month = String(fecha.getMonth() + 1).padStart(2, '0');
                     const day = String(fecha.getDate()).padStart(2, '0');
                     return `${year}-${month}-${day}`;
                 };
 
-                // Establecer la fecha mínima (una semana atrás)
+                // Fecha mínima para fecha de inicio (una semana atrás)
                 const fechaMinima = new Date(fechaActual);
                 fechaMinima.setDate(fechaActual.getDate() - 7);
 
-                // Asignar las restricciones de fecha al campo de entrada
                 fechaInicio.min = formatoFecha(fechaMinima);
-
-                // Establecer la fecha predeterminada como la fecha actual
                 fechaInicio.value = formatoFecha(fechaActual);
-            });
-            document.addEventListener('DOMContentLoaded', function() {
-                const fechaInicio = document.getElementById('fecha-inicio');
-                const fechaTermino = document.getElementById('fecha-termino');
 
-                // Configurar restricciones iniciales basadas en el valor predeterminado de fecha inicio
+                // Configurar restricciones iniciales para fecha término
                 if (fechaInicio.value) {
                     fechaTermino.setAttribute('min', fechaInicio.value);
-                    console.log(`Restricción inicial configurada: Fecha término mínimo es ${fechaInicio.value}`);
                 }
 
-                // Actualizar restricciones dinámicamente cuando cambia la fecha de inicio
+                // Actualizar fecha mínima de término al cambiar fecha de inicio
                 fechaInicio.addEventListener('change', function() {
                     if (fechaInicio.value) {
                         fechaTermino.setAttribute('min', fechaInicio.value);
-                        console.log(`Restricciones actualizadas: Fecha término mínimo es ${fechaInicio.value}`);
+                    }
+                });
+
+                // Validación al cerrar el modal de cotización
+                document.getElementById('seleccionar-cotizacion').addEventListener('click', function() {
+                    const cotizacionInput = document.getElementById('cotizacion_id').value.trim();
+                    if (!cotizacionInput) {
+                        alert('Debe seleccionar una cotización antes de continuar.');
                     }
                 });
             });
 
+            // Función para establecer la cotización seleccionada
+            function setCotizacionId(id) {
+                const cotizacionInput = document.getElementById('cotizacion_id');
+                cotizacionInput.value = id;
+                console.log(`Cotización seleccionada: ${id}`);
+            }
+
+            // Validación y envío del formulario
             function validarYCrearProyecto() {
                 const errorMessages = document.getElementById('errorMessages');
                 const errorList = document.getElementById('errorList');
@@ -283,21 +288,21 @@
                 }
             }
 
+            // jQuery para inicializar select2
             $(document).ready(function() {
-                // Inicializar select2 para el campo de selección de clientes
                 $('#select-cliente').select2({
                     placeholder: "Seleccione un cliente",
                     allowClear: true,
-                    width: 'resolve' // Ajustar el ancho automáticamente
+                    width: 'resolve'
                 });
 
-                // Inicializar select2 para el campo de selección de ciudades
                 $('#ciudad').select2({
                     placeholder: "Seleccione una ciudad",
                     allowClear: true,
-                    width: 'resolve' // Ajustar el ancho automáticamente
+                    width: 'resolve'
                 });
             });
         </script>
+
     </header>
 </x-app-layout>

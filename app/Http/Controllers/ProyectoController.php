@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Proyecto;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class ProyectoController extends Controller
 {
@@ -109,7 +110,7 @@ class ProyectoController extends Controller
         $proyecto->ciudad_id = $request->input('ciudad_id');
         $proyecto->cotizacion_id = $request->input('cotizacion_id');
         $proyecto->fase_id = 1; // Al crear el proyecto, se le asigna la fase inicial "1"
-        $proyecto->observaciones = 'Sin Problemas'; // Por defecto
+        $proyecto->observaciones = Carbon::now()->format('d-m-Y') . ': Sin Problemas'; // Asignar observaciones con la fecha actual
 
         // Guardar el proyecto en la base de datos
         $proyecto->save();
@@ -166,7 +167,15 @@ class ProyectoController extends Controller
 
         // Encontrar el proyecto y actualizar los datos
         $proyecto = Proyecto::findOrFail($id);
-        $proyecto->update($validatedData);
+
+        // Asignar los datos validados al proyecto
+        $proyecto->nombre_proyecto = $validatedData['nombre_proyecto'];
+        $proyecto->detalle = $validatedData['detalle'];
+        $proyecto->fecha_ini = $validatedData['fecha_ini'];
+        $proyecto->fecha_fin = $validatedData['fecha_fin'];
+        $proyecto->user_id = $validatedData['cliente_id']; // Asignar cliente seleccionado
+        $proyecto->ciudad_id = $validatedData['ciudad_id'];
+        $proyecto->fase_id = $validatedData['fase_id'];
 
         // Guardar los archivos adjuntos
         $archivosAdjuntos = $proyecto->adjunto ? json_decode($proyecto->adjunto, true) : [];

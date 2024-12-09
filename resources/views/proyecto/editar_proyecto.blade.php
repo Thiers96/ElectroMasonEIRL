@@ -14,7 +14,6 @@
                             <tr>
                                 <th>Nombre Proyecto</th>
                                 <th>Nombre Cliente</th>
-                                <th>Empresa</th>
                                 <th>Fecha Inicio Proyecto</th>
                                 <th>Fecha Término Proyecto</th>
                                 <th>Ciudad</th>
@@ -29,25 +28,31 @@
                                         class="form-control" required>
                                 </td>
                                 <td>
-                                    @php
-                                        // Obtener el cliente asignado al proyecto
-                                        $clienteAsignado = $clientes->firstWhere('id', $proyecto->user_id);
-                                    @endphp
-
-                                    <input type="text" class="form-control"
-                                        value="{{ $clienteAsignado ? $clienteAsignado->name : '' }}" readonly>
-                                </td>
-                                <td>
-                                    @php
-                                        // Buscar al cliente seleccionado y obtener su empresa
-                                        $clienteSeleccionado = $clientes->firstWhere('id', $proyecto->user_id);
-                                        $empresa =
-                                            $clienteSeleccionado && $clienteSeleccionado->empresa
-                                                ? $clienteSeleccionado->empresa
-                                                : '';
-                                    @endphp
-
-                                    <input type="text" class="form-control" value="{{ $empresa }}" readonly>
+                                    <select name="cliente_id" id="select-cliente" class="form-control" required>
+                                        <option value="" disabled>Seleccione un cliente</option>
+                                        <!-- Usuarios -->
+                                        <optgroup label="Usuarios">
+                                            @foreach ($clientes as $cliente)
+                                                @if (!$cliente->empresa)
+                                                    <option value="{{ $cliente->id }}"
+                                                        {{ $proyecto->user_id == $cliente->id ? 'selected' : '' }}>
+                                                        {{ $cliente->name }}
+                                                    </option>
+                                                @endif
+                                            @endforeach
+                                        </optgroup>
+                                        <!-- Empresas -->
+                                        <optgroup label="Empresas">
+                                            @foreach ($clientes as $cliente)
+                                                @if ($cliente->empresa)
+                                                    <option value="{{ $cliente->id }}"
+                                                        {{ $proyecto->user_id == $cliente->id ? 'selected' : '' }}>
+                                                        {{ $cliente->empresa }} ({{ $cliente->name }})
+                                                    </option>
+                                                @endif
+                                            @endforeach
+                                        </optgroup>
+                                    </select>
                                 </td>
                                 <td>
                                     <input type="date" name="fecha_ini"
@@ -81,7 +86,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="4">
+                                <td colspan="3">
                                     <label for="detalle" class="form-label"><strong>Detalle del
                                             Proyecto</strong></label>
                                     <textarea name="detalle" id="detalle" placeholder="Ingrese los detalles" class="form-control"
@@ -99,7 +104,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="7">
+                                <td colspan="6">
                                     <label for="adjuntos" class="form-label"><strong>Archivos Adjuntos</strong></label>
                                     <input type="file" name="adjuntos[]" id="adjuntos" class="form-control"
                                         multiple>
@@ -186,14 +191,12 @@
                         @endif
                     </div>
                 </div>
-
-
             </form>
 
             <!-- Modal de Confirmación de Agregar Observación -->
             <div class="modal fade" id="addObservationModal" tabindex="-1"
                 aria-labelledby="addObservationModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="addObservationModalLabel">Confirmar Agregar Observación</h5>
@@ -201,21 +204,26 @@
                                 aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
+                            <!-- Contenedor de mensajes de error -->
+                            <div id="errorObservationMessage" class="alert alert-danger d-none" role="alert">
+                                <p>El campo de observación no puede estar vacío.</p>
+                            </div>
                             ¿Estás seguro de que deseas agregar esta nueva observación?
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
-                            <button type="button" class="btn btn-primary" onclick="confirmAgregarObservacion()">Sí,
-                                Agregar</button>
+                            <button type="button" class="btn btn-primary"
+                                onclick="validarYConfirmarObservacion()">Sí, Agregar</button>
                         </div>
                     </div>
                 </div>
             </div>
 
+
             <!-- Modal de Confirmación de Guardado -->
             <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel"
                 aria-hidden="true">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="saveModalLabel">Confirmar Guardado</h5>
@@ -238,7 +246,7 @@
             <!-- Modal de Confirmación de Cancelación -->
             <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel"
                 aria-hidden="true">
-                <div class="modal-dialog">
+                <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="cancelModalLabel">Confirmar Cancelación</h5>
@@ -259,6 +267,44 @@
         </div>
     </header>
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fechaInicio = document.querySelector('input[name="fecha_ini"]');
+            const fechaTermino = document.querySelector('input[name="fecha_fin"]');
+
+            // Configurar las restricciones iniciales si ambos campos tienen valores
+            if (fechaInicio.value && fechaTermino.value) {
+                // Ajustar las restricciones iniciales
+                fechaTermino.setAttribute('min', fechaInicio.value);
+                fechaInicio.setAttribute('max', fechaTermino.value);
+            }
+
+            // Actualizar las restricciones dinámicamente al cambiar la fecha de inicio
+            fechaInicio.addEventListener('change', function() {
+                if (fechaInicio.value) {
+                    fechaTermino.setAttribute('min', fechaInicio.value);
+
+                    // Validar si la fecha de término está fuera del rango
+                    if (fechaTermino.value && fechaTermino.value < fechaInicio.value) {
+                        fechaTermino.value = ''; // Resetear el campo
+                        alert('La fecha de término no puede ser anterior a la fecha de inicio.');
+                    }
+                }
+            });
+
+            // Actualizar las restricciones dinámicamente al cambiar la fecha de término
+            fechaTermino.addEventListener('change', function() {
+                if (fechaTermino.value) {
+                    fechaInicio.setAttribute('max', fechaTermino.value);
+
+                    // Validar si la fecha de inicio está fuera del rango
+                    if (fechaInicio.value && fechaInicio.value > fechaTermino.value) {
+                        fechaInicio.value = ''; // Resetear el campo
+                        alert('La fecha de inicio no puede ser posterior a la fecha de término.');
+                    }
+                }
+            });
+        });
+
         function handleFormSubmit(event) {
             // Evita el envío del formulario si hay un modal de confirmación activo
             if (event.submitter && event.submitter.getAttribute('data-bs-toggle') === 'modal') {
@@ -277,13 +323,38 @@
             const observacionesExistentes = document.getElementById('observaciones_existentes');
 
             if (nuevaObservacion) {
-                observacionesExistentes.value += (observacionesExistentes.value ? '\n' : '') + nuevaObservacion;
-                document.getElementById('nueva_observacion').value = '';
-            }
+                // Obtener la fecha actual y formatearla como "dd-mm-aaaa"
+                const fechaActual = new Date();
+                const dia = String(fechaActual.getDate()).padStart(2, '0');
+                const mes = String(fechaActual.getMonth() + 1).padStart(2, '0'); // Los meses comienzan desde 0
+                const anio = fechaActual.getFullYear();
+                const fechaFormateada = `${dia}-${mes}-${anio}`;
 
-            // Cerrar modal de confirmación
-            var addObservationModal = bootstrap.Modal.getInstance(document.getElementById('addObservationModal'));
-            addObservationModal.hide();
+                // Concatenar la nueva observación con la fecha formateada
+                const observacionConFecha = `${fechaFormateada}: ${nuevaObservacion}`;
+                observacionesExistentes.value += (observacionesExistentes.value ? '\n' : '') + observacionConFecha;
+
+                // Limpiar el campo de nueva observación
+                document.getElementById('nueva_observacion').value = '';
+
+                // Cerrar modal de confirmación
+                var addObservationModal = bootstrap.Modal.getInstance(document.getElementById('addObservationModal'));
+                addObservationModal.hide();
+            }
+        }
+
+        function validarYConfirmarObservacion() {
+            const nuevaObservacion = document.getElementById('nueva_observacion').value.trim();
+            const errorMessage = document.getElementById('errorObservationMessage');
+
+            if (!nuevaObservacion) {
+                // Mostrar mensaje de error si el campo está vacío
+                errorMessage.classList.remove('d-none');
+            } else {
+                // Ocultar mensaje de error y confirmar la acción
+                errorMessage.classList.add('d-none');
+                confirmAgregarObservacion();
+            }
         }
     </script>
 </x-app-layout>
