@@ -233,18 +233,42 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Seleccionar elementos clave
+            // Elementos clave
             const aceptarButton = document.getElementById('validar-y-enviar');
-            const errorMessagesContainer = document.getElementById('errorMessages');
-            const errorList = document.getElementById('errorList');
+            const seleccionarCotizacionButton = document.getElementById('seleccionar-cotizacion');
+            const cotizacionRadios = document.querySelectorAll('input[name="cotizacion_id_temporal"]');
+            const cotizacionIdFinalInput = document.getElementById('cotizacion_id_final');
             const detalleRespuestaInput = document.getElementById('detalle_respuesta');
             const detalleRespuestaFinalInput = document.getElementById('detalle_respuesta_final');
-            const cotizacionIdFinalInput = document.getElementById('cotizacion_id_final');
+            const errorMessagesContainer = document.getElementById('errorMessages');
+            const errorList = document.getElementById('errorList');
 
-            // Flag para saber si ya se mostró el aviso de cotización
+            // Flag para evitar múltiples avisos de cotización
             let avisoCotizacionMostrado = false;
 
-            // Validación y Envío
+            /**
+             * Actualizar cotizacion_id_final cuando se selecciona una cotización en el modal
+             */
+            seleccionarCotizacionButton?.addEventListener('click', function() {
+                let seleccionada = null;
+                // Buscar la cotización seleccionada
+                cotizacionRadios.forEach((radio) => {
+                    if (radio.checked) {
+                        seleccionada = radio.value;
+                    }
+                });
+
+                // Asignar el valor al campo oculto del formulario principal
+                if (cotizacionIdFinalInput) {
+                    cotizacionIdFinalInput.value = seleccionada || ''; // Si no se seleccionó, dejar vacío
+                    avisoCotizacionMostrado =
+                    false; // Resetear el flag para evitar advertencias posteriores
+                }
+            });
+
+            /**
+             * Validar campos obligatorios y enviar el formulario
+             */
             aceptarButton?.addEventListener('click', function(event) {
                 // Limpiar mensajes de error previos
                 errorMessagesContainer.classList.add('d-none');

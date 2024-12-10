@@ -21,14 +21,18 @@ class ProyectoController extends Controller
             // Si es administrador, obtener todos los proyectos o filtrar por búsqueda
             $proyectos = Proyecto::when($search, function ($query, $search) {
                 return $query->where('nombre_proyecto', 'like', '%' . $search . '%');
-            })->get();
+            })
+                ->orderBy('created_at', 'desc') // Ordenar por la fecha de creación descendente
+                ->get();
             return view('proyecto.gestion_proyecto_a', compact('proyectos'));
         } else {
             // Si es usuario normal, obtener solo sus proyectos o filtrar por búsqueda
             $proyectos = Proyecto::where('user_id', $user->id)
                 ->when($search, function ($query, $search) {
                     return $query->where('nombre_proyecto', 'like', '%' . $search . '%');
-                })->get();
+                })
+                ->orderBy('created_at', 'desc') // Ordenar por la fecha de creación descendente
+                ->get();
             return view('proyecto.gestion_proyecto', compact('proyectos'));
         }
     }

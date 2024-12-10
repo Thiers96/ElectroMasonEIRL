@@ -21,7 +21,7 @@ class ConsultaController extends Controller
                 ->when($search, function ($query, $search) {
                     return $query->where('nombre_consulta', 'like', "%{$search}%");
                 })
-                ->orderBy('fecha', 'desc')
+                ->orderBy('created_at', 'desc') // Ordenar por la fecha de creación descendente
                 ->get();
 
             return view('consulta.gestion_consultas_a', compact('consultas'));
@@ -32,7 +32,7 @@ class ConsultaController extends Controller
                 ->when($search, function ($query, $search) {
                     return $query->where('nombre_consulta', 'like', "%{$search}%");
                 })
-                ->orderBy('fecha', 'desc')
+                ->orderBy('created_at', 'desc') // Ordenar por la fecha de creación descendente
                 ->get();
 
             return view('consulta.gestion_consultas', compact('consultas'));

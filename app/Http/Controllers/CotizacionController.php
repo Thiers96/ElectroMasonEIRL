@@ -23,7 +23,7 @@ class CotizacionController extends Controller
             ->when($search, function ($query, $search) {
                 return $query->where('nombre_cotizacion', 'like', "%{$search}%");
             })
-            ->orderBy('fecha', 'desc') // Ordenar por fecha descendente
+            ->orderBy('created_at', 'desc') // Ordenar por la fecha de creación descendente
             ->get();
 
         return view('cotizacion.gestion_cotizacion_a', compact('cotizaciones'));
