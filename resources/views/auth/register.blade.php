@@ -29,8 +29,8 @@
                                     <div class="card border-0 w-100 h-100">
                                         <div
                                             class="card-body d-flex flex-column align-items-center justify-content-between">
-                                            <form method="POST" action="{{ route('register') }}"
-                                                class="text-center w-100">
+                                            <form id="crudForm" method="POST" action="{{ route('register') }}"
+                                                class="text-center w-100" novalidate>
                                                 @csrf
 
                                                 <!-- Nombre -->
@@ -38,7 +38,11 @@
                                                     <label for="name" class="form-label fw-bold">Nombre</label>
                                                     <input class="form-control" id="name" type="text"
                                                         name="name" placeholder="Tu nombre"
-                                                        value="{{ old('name') }}" required autofocus>
+                                                        value="{{ old('name') }}" required autofocus
+                                                        oninput="validateNameOrSurname('name', 'name-error')">
+                                                    <small id="name-error" class="text-danger d-none">El nombre solo
+                                                        puede contener letras, espacios, tildes, apóstrofos (') y
+                                                        guiones (-).</small>
                                                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
                                                 </div>
 
@@ -47,7 +51,11 @@
                                                     <label for="apellido" class="form-label fw-bold">Apellido</label>
                                                     <input class="form-control" id="apellido" type="text"
                                                         name="apellido" placeholder="Tu apellido"
-                                                        value="{{ old('apellido') }}" required>
+                                                        value="{{ old('apellido') }}" required
+                                                        oninput="validateNameOrSurname('apellido', 'apellido-error')">
+                                                    <small id="apellido-error" class="text-danger d-none">El apellido
+                                                        solo puede contener letras, espacios, tildes, apóstrofos (') y
+                                                        guiones (-).</small>
                                                     <x-input-error :messages="$errors->get('apellido')" class="mt-2" />
                                                 </div>
 
@@ -86,7 +94,15 @@
                                                 <div class="mb-2 text-start">
                                                     <label for="password" class="form-label fw-bold">Contraseña</label>
                                                     <input class="form-control" id="password" type="password"
-                                                        name="password" placeholder="********" required>
+                                                        name="password" placeholder="********" required minlength="8"
+                                                        pattern="^(?=.*[a-zA-Z])(?=.*\d)(?=.*[.#$%&/()=?¿]).{8,}$"
+                                                        oninput="validatePassword()"
+                                                        title="La contraseña debe tener al menos 8 caracteres, incluyendo letras, números y al menos un carácter especial (., #, $, %, &, /, (, ), =, ?, ¿).">
+                                                    <small id="password-error" class="text-danger d-none">
+                                                        La contraseña debe tener al menos 8 caracteres, incluyendo
+                                                        letras, números y al menos un carácter especial (., #, $, %, &,
+                                                        /, (, ), =, ?, ¿).
+                                                    </small>
                                                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                                                 </div>
 
@@ -116,9 +132,14 @@
                                                 </div>
 
                                                 <!-- Botón de Registro -->
-                                                <div class="mb-2">
-                                                    <button class="btn btn-primary d-block w-100 mb-2"
-                                                        type="submit">Registrarse</button>
+                                                <button class="btn btn-primary d-block w-100 mb-2" type="button"
+                                                    id="submitButton">Registrarse</button>
+
+
+                                                <!-- Mensaje General de Error -->
+                                                <div id="general-error" class="alert alert-danger d-none"
+                                                    role="alert">
+                                                    Por favor, corrige los campos resaltados antes de continuar.
                                                 </div>
 
                                                 <!-- Enlace para usuarios ya registrados -->
@@ -137,19 +158,99 @@
         </section>
     </header>
 
-    <!-- Validación de RUT con JavaScript -->
     <script>
+        // Validar nombres y apellidos
+        function validateNameOrSurname(inputId, errorId) {
+            const input = document.getElementById(inputId);
+            const errorElement = document.getElementById(errorId);
+
+            // Expresión regular: solo letras, espacios, tildes, apóstrofos y guiones
+            const namePattern = /^[a-zA-ZÀ-ÿ\s'-]+$/;
+
+            // Validar el valor del campo
+            if (!namePattern.test(input.value.trim())) {
+                errorElement.classList.remove('d-none'); // Mostrar mensaje de error
+                input.classList.add('is-invalid'); // Resaltar campo con error
+            } else {
+                errorElement.classList.add('d-none'); // Ocultar mensaje de error
+                input.classList.remove('is-invalid'); // Quitar resaltado de error
+            }
+        }
+
+        // Validar contraseña
+        function validatePassword() {
+            const passwordInput = document.getElementById('password');
+            const errorElement = document.getElementById('password-error');
+
+            // Expresión regular: al menos una letra, un número, un carácter especial, mínimo 8 caracteres
+            const passwordPattern = /^(?=.*[a-zA-Z])(?=.*\d)(?=.*[.#$%&/()=?¿]).{8,}$/;
+
+            if (!passwordPattern.test(passwordInput.value.trim())) {
+                errorElement.classList.remove('d-none'); // Mostrar mensaje de error
+                passwordInput.classList.add('is-invalid');
+            } else {
+                errorElement.classList.add('d-none'); // Ocultar mensaje de error
+                passwordInput.classList.remove('is-invalid');
+            }
+        }
+
+        // Manejar envío del formulario
+        document.getElementById('submitButton').addEventListener('click', function() {
+            const form = document.getElementById('crudForm');
+            const generalError = document.getElementById('general-error');
+            let isValid = true;
+
+            // Validar nombre y apellido
+            validateNameOrSurname('name', 'name-error');
+            validateNameOrSurname('apellido', 'apellido-error');
+
+            // Validar contraseña
+            validatePassword();
+
+            // Validar todos los campos requeridos
+            [...form.querySelectorAll('input, select')].forEach(input => {
+                const errorElement = document.getElementById(`${input.id}-error`);
+                if (!input.checkValidity() || input.classList.contains('is-invalid')) {
+                    if (errorElement) errorElement.classList.remove('d-none'); // Mostrar mensaje de error
+                    input.classList.add('is-invalid'); // Resaltar campo con error
+                    isValid = false;
+                } else {
+                    if (errorElement) errorElement.classList.add('d-none'); // Ocultar mensaje de error
+                    input.classList.remove('is-invalid'); // Quitar resaltado de error
+                }
+            });
+
+            // Mostrar mensaje general si hay errores
+            if (!isValid) {
+                generalError.classList.remove('d-none');
+            } else {
+                generalError.classList.add('d-none');
+                form.submit(); // Enviar el formulario si todo está válido
+            }
+        });
+
+        // Validación en tiempo real mientras se escribe
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                const errorElement = document.getElementById(`${this.id}-error`);
+                if (this.checkValidity() && !this.classList.contains('is-invalid')) {
+                    this.classList.remove('is-invalid');
+                    if (errorElement) errorElement.classList.add('d-none');
+                }
+            });
+        });
+        // Validar RUT
         function validateRut() {
             const rutInput = document.getElementById('rut');
             const rutError = document.getElementById('rut-error');
-
             const rut = rutInput.value.replace(/[^0-9kK]/g, '').toUpperCase(); // Limpia el RUT
             const body = rut.slice(0, -1); // Números
             const dv = rut.slice(-1); // Dígito verificador
 
             if (body.length < 7 || body.length > 8) {
                 rutError.classList.remove('d-none');
-                return;
+                rutInput.classList.add('is-invalid');
+                return false;
             }
 
             let sum = 0,
@@ -163,10 +264,14 @@
 
             if (computedDv !== dv) {
                 rutError.classList.remove('d-none');
-                return;
+                rutInput.classList.add('is-invalid');
+                return false;
             }
 
             rutError.classList.add('d-none');
+            rutInput.classList.remove('is-invalid');
+            return true;
         }
     </script>
+
 </x-guest-layout>
