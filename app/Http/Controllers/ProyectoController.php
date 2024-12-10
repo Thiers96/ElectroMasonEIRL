@@ -193,6 +193,12 @@ class ProyectoController extends Controller
 
         // Actualizar el campo 'adjunto' en el proyecto
         $proyecto->adjunto = json_encode($archivosAdjuntos);
+
+        // Actualizar las observaciones, si existen en la solicitud
+        if (isset($validatedData['observaciones'])) {
+            $proyecto->observaciones = $validatedData['observaciones'];
+        }
+        
         $proyecto->save();
 
         return redirect()->route('gestion_proyectos')->with('success', 'Proyecto actualizado exitosamente.');

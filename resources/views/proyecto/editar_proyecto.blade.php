@@ -101,6 +101,8 @@
                                             Existentes</strong></label>
                                     <textarea name="observaciones" id="observaciones_existentes" class="form-control" style="width: 100%; height: 150px;"
                                         readonly>{{ $proyecto->observaciones }}</textarea>
+
+
                                 </td>
                             </tr>
                             <tr>
@@ -321,12 +323,13 @@
         function confirmAgregarObservacion() {
             const nuevaObservacion = document.getElementById('nueva_observacion').value.trim();
             const observacionesExistentes = document.getElementById('observaciones_existentes');
+            const campoObservaciones = document.querySelector('textarea[name="observaciones"]');
 
             if (nuevaObservacion) {
-                // Obtener la fecha actual y formatearla como "dd-mm-aaaa"
+                // Formatear la fecha actual
                 const fechaActual = new Date();
                 const dia = String(fechaActual.getDate()).padStart(2, '0');
-                const mes = String(fechaActual.getMonth() + 1).padStart(2, '0'); // Los meses comienzan desde 0
+                const mes = String(fechaActual.getMonth() + 1).padStart(2, '0');
                 const anio = fechaActual.getFullYear();
                 const fechaFormateada = `${dia}-${mes}-${anio}`;
 
@@ -334,14 +337,18 @@
                 const observacionConFecha = `${fechaFormateada}: ${nuevaObservacion}`;
                 observacionesExistentes.value += (observacionesExistentes.value ? '\n' : '') + observacionConFecha;
 
+                // Reflejar el valor actualizado en el campo de observaciones del formulario
+                campoObservaciones.value = observacionesExistentes.value;
+
                 // Limpiar el campo de nueva observación
                 document.getElementById('nueva_observacion').value = '';
 
-                // Cerrar modal de confirmación
-                var addObservationModal = bootstrap.Modal.getInstance(document.getElementById('addObservationModal'));
+                // Cerrar el modal
+                const addObservationModal = bootstrap.Modal.getInstance(document.getElementById('addObservationModal'));
                 addObservationModal.hide();
             }
         }
+
 
         function validarYConfirmarObservacion() {
             const nuevaObservacion = document.getElementById('nueva_observacion').value.trim();
