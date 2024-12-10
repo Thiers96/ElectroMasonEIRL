@@ -3,26 +3,27 @@
 
     <header class="bg-primary masthead">
         <div class="container">
-            <h1 class="text-center bg-white border rounded shadow-lg p-2">Gestión de Usuarios Registrados</h1>
-        </div>
+            <h1 class="text-center bg-white border rounded shadow-lg p-3">Gestión de Usuarios Registrados</h1>
 
-        <!-- Barra de búsqueda y botones -->
-        <div class="container my-3">
-            <div class="row" style="background: rgba(255,255,255,0.46); border-radius: 12px;">
-                <div class="col">
-                    <form method="GET" action="{{ route('gestion_usuarios') }}">
-                        <input class="border rounded" type="search" name="search" placeholder="Nombre del Usuario"
-                            value="{{ request('search') }}" style="width: 200px;">
-                        <button class="btn btn-primary" type="submit">Buscar</button>
-                    </form>
-                </div>
-                <div class="col text-end">
-                    <button class="btn btn-danger" type="button" data-bs-toggle="modal"
-                        data-bs-target="#modal-1">Eliminar</button>
+
+            <!-- Barra de búsqueda y botones -->
+            <div class="container my-2">
+                <div class="row pt-2 pb-2" style="background: rgba(255,255,255,0.46); border-radius: 12px;">
+                    <div class="col">
+                        <form method="GET" action="{{ route('gestion_usuarios') }}">
+                            <input class="border rounded" type="search" name="search" placeholder="Nombre del Usuario"
+                                value="{{ request('search') }}" style="margin-left: 16px;">
+                            <button class="btn btn-primary" type="submit"
+                                style="background: #3e8ce4; margin-left: 19px;">Buscar</button>
+                        </form>
+                    </div>
+                    <div class="col text-end">
+                        <button id="btnEliminar" class="btn btn-danger" type="button" data-bs-toggle="modal"
+                            data-bs-target="#modal-1" style="margin-right: 21px;">Eliminar</button>
+                    </div>
                 </div>
             </div>
         </div>
-
         <!-- Modal de confirmación para eliminar -->
         <div class="modal fade" id="modal-1" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -50,6 +51,7 @@
                         <tr>
                             <th>Nombre</th>
                             <th>Email</th>
+                            <th>Empresa</th>
                             <th>Fecha de Registro</th>
                             <th>Seleccionar</th>
                         </tr>
@@ -59,6 +61,7 @@
                             <tr>
                                 <td>{{ $usuario->name }}</td>
                                 <td>{{ $usuario->email }}</td>
+                                <td>{{ $usuario->empresa ?? 'Sin Empresa' }}</td>
                                 <td>{{ $usuario->created_at ? $usuario->created_at->format('d/m/Y') : 'Sin fecha' }}
                                 </td>
                                 <td><input type="checkbox" name="selected[]" value="{{ $usuario->id }}"></td>
