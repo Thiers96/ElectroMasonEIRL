@@ -1,66 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ElectroMason EIRL · Plataforma de cotizaciones y gestión de proyectos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web desarrollada como **proyecto de título** de Ingeniería en Informática para ElectroMason EIRL, una empresa de instalaciones eléctricas. Permite a la empresa gestionar cotizaciones, consultas de clientes y proyectos en un solo lugar, y a los clientes consultar el estado de sus proyectos.
 
-## About Laravel
+## Funcionalidades
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Autenticación y roles**
+- Registro e inicio de sesión (Laravel Breeze) con verificación de correo.
+- Dos roles, controlados por un middleware propio: **administrador** (`rol_id = 1`) y **cliente** (`rol_id = 2`). Los clientes se registran con rol cliente.
+- Validación de **RUT chileno** (módulo 11) con una regla personalizada que distingue personas naturales de empresas.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Administrador**
+- Gestión de usuarios.
+- **Cotizaciones:** creación con materiales y mano de obra, cálculo de subtotal, IVA (19 %) y total, y exportación a **PDF** (DomPDF).
+- **Consultas:** revisión de las consultas de los clientes y envío de respuestas con adjuntos.
+- **Proyectos:** creación y edición asociados a un cliente y una cotización, con fases, ciudad, fechas, observaciones y archivos adjuntos.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Cliente**
+- Envío de consultas y revisión de las respuestas.
+- Consulta de sus proyectos y de su estado actual.
 
-## Learning Laravel
+## Tecnologías
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Capa | Tecnologías |
+|---|---|
+| Backend | PHP 8.2 · Laravel 11 |
+| Base de datos | MySQL (migraciones y seeders de Eloquent) |
+| Frontend | Blade · Bootstrap 5 · Tailwind CSS · Alpine.js · Select2 |
+| Build | Vite |
+| PDF | barryvdh/laravel-dompdf |
+| Autenticación | Laravel Breeze |
+| Calidad | PHPUnit · Laravel Pint |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Modelo de datos
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Entidades principales: `users`, `rol`, `ciudad`, `cotizacion`, `materiales`, `mano_obra`, `consulta`, `respuesta`, `proyecto` y `fase`, relacionadas mediante llaves foráneas con borrado en cascada.
 
-## Laravel Sponsors
+```
+users ──< cotizacion ──< consulta ──< respuesta
+  │            │
+  │            └──< proyecto >── fase
+  └──────────────────┘     └──── ciudad
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Requisitos
 
-### Premium Partners
+- PHP 8.2 o superior (con las extensiones habituales de Laravel y `pdo_mysql`)
+- Composer
+- Node.js 18 o superior y npm
+- MySQL o MariaDB
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Instalación
 
-## Contributing
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/Thiers96/ElectroMasonEIRL.git
+cd ElectroMasonEIRL
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 2. Instalar dependencias
+composer install
+npm install
 
-## Code of Conduct
+# 3. Configurar el entorno
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Crea una base de datos vacía llamada `electromasoneirl` (o el nombre que prefieras) y ajusta en `.env` las variables `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`. También conviene dejar `APP_LOCALE=es` y `APP_TIMEZONE=America/Santiago`.
 
-## Security Vulnerabilities
+```bash
+# 4. Crear tablas y datos iniciales (materiales y ciudades)
+php artisan migrate --seed
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 5. Compilar los assets y levantar el servidor
+npm run build        # o `npm run dev` durante el desarrollo
+php artisan serve
+```
 
-## License
+La aplicación queda disponible en `http://localhost:8000`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Roles y primer administrador
+
+Los seeders cargan materiales y ciudades, pero **no crean los roles ni el usuario administrador**. Antes de registrarte, inserta en la tabla `rol` los roles con `id = 1` (administrador) e `id = 2` (cliente). Los usuarios que se registren desde la web serán clientes; para crear un administrador, cambia manualmente su `rol_id` a `1` en la base de datos.
+
+## Estructura del proyecto
+
+```
+app/
+├── Http/Controllers/   # Cotizacion, Proyecto, Consulta, Respuesta, User, Profile y Auth
+├── Http/Middleware/    # RoleMiddleware (control de acceso por rol)
+├── Models/             # Modelos Eloquent
+└── Rules/ValidRut.php  # Validación de RUT chileno
+database/
+├── migrations/         # Esquema de la base de datos
+└── seeders/            # Materiales y ciudades
+resources/views/        # Vistas Blade (auth, cotizacion, consulta, proyecto, layouts)
+routes/web.php          # Rutas agrupadas por rol
+tests/                  # Pruebas PHPUnit
+```
+
+## Pruebas
+
+```bash
+php artisan test
+```
+
+Actualmente se incluyen las pruebas de autenticación y perfil de Laravel Breeze.
+
+## Mejoras pendientes
+
+- [ ] Comprobar la propiedad del recurso al eliminar consultas, para que un cliente no pueda borrar las de otro.
+- [ ] Definir `$fillable` en los modelos `Materiales` y `Mano_Obra` y alinear la columna `cantidad` con la migración.
+- [ ] Recalcular en el servidor los totales de la cotización a partir de los precios de la base de datos, en lugar de usar los enviados por el navegador.
+- [ ] Cambiar el cambio de estado del proyecto de GET a PATCH/POST.
+- [ ] Eliminar las rutas de prueba (`/test-pdf`).
+- [ ] Sembrar roles y un usuario administrador en el seeder.
+- [ ] Mover la lógica de cotizaciones a una clase de servicio y añadir pruebas (cálculo de IVA, validación de RUT).
+- [ ] Dockerizar el entorno con Laravel Sail.
+
+## Autor
+
+**Bastián Thiers Mol** · Ingeniero en Informática
+[LinkedIn](https://linkedin.com/in/bastian-thiers) · bastian.thiers@gmail.com
+
+## Licencia
+
+Proyecto académico y de uso interno de ElectroMason EIRL. Todos los derechos reservados. Basado en el framework [Laravel](https://laravel.com), con licencia MIT.
